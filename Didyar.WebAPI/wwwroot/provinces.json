@@ -1,0 +1,735 @@
+﻿{
+    "plates": [
+        {
+            "province": "آذربایجان شرقی",
+            "codes": [ "15", "25", "35" ],
+            "allocations": [
+                {
+                    "code": "25",
+                    "char": "ب",
+                    "county": "مراغه"
+                },
+                {
+                    "code": "25",
+                    "char": "ج",
+                    "county": "مرند"
+                },
+                {
+                    "code": "25",
+                    "char": "د",
+                    "county": "میانه"
+                },
+                {
+                    "code": "25",
+                    "char": "س",
+                    "county": "اهر"
+                },
+                {
+                    "code": "25",
+                    "char": "ص",
+                    "county": "سراب"
+                },
+                {
+                    "code": "25",
+                    "char": "ط",
+                    "county": "جلفا"
+                },
+                {
+                    "code": "25",
+                    "char": "ق",
+                    "county": "هشترود"
+                },
+                {
+                    "code": "25",
+                    "char": "ل",
+                    "county": "بناب"
+                },
+                {
+                    "code": "25",
+                    "char": "م",
+                    "county": "بستان‌آباد"
+                },
+                {
+                    "code": "25",
+                    "char": "ن",
+                    "county": "شبستر"
+                },
+                {
+                    "code": "25",
+                    "char": "و",
+                    "county": "کلیبر"
+                },
+                {
+                    "code": "25",
+                    "char": "ه",
+                    "county": "هریس"
+                },
+                {
+                    "code": "25",
+                    "char": "ی",
+                    "county": "آذرشهر"
+                }
+            ]
+        },
+        {
+            "province": "آذربایجان غربی",
+            "codes": [ "17", "27", "37" ],
+            "allocations": []
+        },
+        {
+            "province": "اردبیل",
+            "codes": [ "91" ],
+            "allocations": []
+        },
+        {
+            "province": "اصفهان",
+            "codes": [ "13", "23", "43", "53", "67" ],
+            "allocations": [
+                {
+                    "code": "23",
+                    "char": "ب",
+                    "county": "کاشان"
+                },
+                {
+                    "code": "23",
+                    "char": "ج",
+                    "county": "نجف‌آباد"
+                },
+                {
+                    "code": "23",
+                    "char": "د",
+                    "county": "شهرضا"
+                },
+                {
+                    "code": "23",
+                    "char": "س",
+                    "county": "خمینی‌شهر"
+                },
+                {
+                    "code": "23",
+                    "char": "ص",
+                    "county": "گلپایگان"
+                },
+                {
+                    "code": "23",
+                    "char": "ط",
+                    "county": "نطنز"
+                },
+                {
+                    "code": "23",
+                    "char": "ق",
+                    "county": "اردستان"
+                },
+                {
+                    "code": "23",
+                    "char": "ل",
+                    "county": "خوانسار"
+                },
+                {
+                    "code": "23",
+                    "char": "م",
+                    "county": "ناپین"
+                },
+                {
+                    "code": "23",
+                    "char": "ن",
+                    "county": "سمیرم"
+                },
+                {
+                    "code": "23",
+                    "char": "ه",
+                    "county": "فلاورجان"
+                },
+                {
+                    "code": "23",
+                    "char": "و",
+                    "county": "فریدون‌شهر"
+                },
+                {
+                    "code": "23",
+                    "char": "ی",
+                    "county": "لنجان"
+                }
+            ]
+        },
+        {
+            "province": "البرز",
+            "codes": [ "21", "30", "38", "68", "78" ],
+            "allocations": [
+                {
+                    "code": "68",
+                    "char": "ب",
+                    "county": "کرج"
+                },
+                {
+                    "code": "78",
+                    "char": "ن",
+                    "county": "ری"
+                },
+                {
+                    "code": "78",
+                    "char": "و",
+                    "county": "شمیرانات"
+                },
+                {
+                    "code": "78",
+                    "char": "ی",
+                    "county": "اسلامشهر"
+                },
+                {
+                    "code": "78",
+                    "char": "ق",
+                    "county": "اسلامشهر"
+                },
+                {
+                    "code": "78",
+                    "char": "ل",
+                    "county": "رباط‌کریم"
+                },
+                {
+                    "code": "78",
+                    "char": "م",
+                    "county": "رباط‌کریم"
+                },
+                {
+                    "code": "78",
+                    "char": "ط",
+                    "county": "سایر شهرستان‌های البرز"
+                }
+            ]
+        },
+        {
+            "province": "ایلام",
+            "codes": [ "98" ],
+            "allocations": []
+        },
+        {
+            "province": "بوشهر",
+            "codes": [ "48", "58" ],
+            "allocations": []
+        },
+        {
+            "province": "تهران (شهر)",
+            "codes": [ "10", "11", "20", "22", "33", "40", "44", "50", "55", "60", "66", "70", "77", "80", "88", "90", "99" ],
+            "allocations": []
+        },
+        {
+            "province": "تهران (سایر شهرستان‌ها)",
+            "codes": [ "21", "30", "38", "78" ],
+            "allocations": [
+                {
+                    "code": "78",
+                    "char": "ی",
+                    "county": "اسلامشهر"
+                },
+                {
+                    "code": "78",
+                    "char": "ق",
+                    "county": "اسلامشهر"
+                },
+                {
+                    "code": "78",
+                    "char": "ل",
+                    "county": "رباط‌کریم"
+                },
+                {
+                    "code": "78",
+                    "char": "م",
+                    "county": "رباط‌کریم"
+                },
+                {
+                    "code": "78",
+                    "char": "ن",
+                    "county": "پاکدشت"
+                },
+                {
+                    "code": "78",
+                    "char": "ن",
+                    "county": "ری"
+                },
+                {
+                    "code": "78",
+                    "char": "و",
+                    "county": "شمیرانات"
+                },
+                {
+                    "code": "38",
+                    "char": "ب",
+                    "county": "کرج"
+                },
+                {
+                    "code": "38",
+                    "char": "د",
+                    "county": "کرج"
+                },
+                {
+                    "code": "38",
+                    "char": "س",
+                    "county": "کرج"
+                },
+                {
+                    "code": "78",
+                    "char": "ط",
+                    "county": "سایر شهرستان‌ها"
+                }
+            ]
+        },
+        {
+            "province": "چهارمحال و بختیاری",
+            "codes": [ "71", "81" ],
+            "allocations": []
+        },
+        {
+            "province": "خراسان جنوبی",
+            "codes": [ "32", "42", "52" ],
+            "allocations": []
+        },
+        {
+            "province": "خراسان رضوی",
+            "codes": [ "12", "32", "36", "42", "74" ],
+            "allocations": [
+                {
+                    "code": "32",
+                    "char": "ب",
+                    "county": "نیشابور"
+                },
+                {
+                    "code": "32",
+                    "char": "ج",
+                    "county": "سبزوار"
+                },
+                {
+                    "code": "32",
+                    "char": "ص",
+                    "county": "تربت‌جام"
+                },
+                {
+                    "code": "32",
+                    "char": "ط",
+                    "county": "قوچان"
+                },
+                {
+                    "code": "32",
+                    "char": "ق",
+                    "county": "گناباد"
+                },
+                {
+                    "code": "32",
+                    "char": "ل",
+                    "county": "تربت‌حیدریه"
+                },
+                {
+                    "code": "32",
+                    "char": "م",
+                    "county": "کاشمر"
+                },
+                {
+                    "code": "32",
+                    "char": "ن",
+                    "county": "تربت‌حیدریه"
+                },
+                {
+                    "code": "32",
+                    "char": "ه",
+                    "county": "تایباد"
+                },
+                {
+                    "code": "32",
+                    "char": "و",
+                    "county": "مشهد"
+                },
+                {
+                    "code": "32",
+                    "char": "ی",
+                    "county": "نیشابور"
+                }
+            ]
+        },
+        {
+            "province": "خراسان شمالی",
+            "codes": [ "26", "32", "42" ],
+            "allocations": [
+                {
+                    "code": "26",
+                    "char": "ب",
+                    "county": "بجنورد"
+                },
+                {
+                    "code": "26",
+                    "char": "د",
+                    "county": "بجنورد"
+                },
+                {
+                    "code": "26",
+                    "char": "س",
+                    "county": "بجنورد"
+                },
+                {
+                    "code": "74",
+                    "char": "ج",
+                    "county": "بجنورد"
+                }
+            ]
+        },
+        {
+            "province": "خوزستان",
+            "codes": [ "14", "24", "34" ],
+            "allocations": [
+                {
+                    "code": "24",
+                    "char": "ب",
+                    "county": "آبادان"
+                },
+                {
+                    "code": "24",
+                    "char": "ج",
+                    "county": "خرمشهر"
+                },
+                {
+                    "code": "24",
+                    "char": "د",
+                    "county": "دزفول"
+                },
+                {
+                    "code": "24",
+                    "char": "س",
+                    "county": "بهبهان"
+                },
+                {
+                    "code": "24",
+                    "char": "ص",
+                    "county": "مسجد سلیمان"
+                },
+                {
+                    "code": "24",
+                    "char": "ط",
+                    "county": "ماهشهر"
+                },
+                {
+                    "code": "24",
+                    "char": "ق",
+                    "county": "آبادان"
+                },
+                {
+                    "code": "24",
+                    "char": "ق",
+                    "county": "دشت آزادگان"
+                },
+                {
+                    "code": "24",
+                    "char": "ل",
+                    "county": "رامهرمز"
+                },
+                {
+                    "code": "24",
+                    "char": "م",
+                    "county": "اندیمشک"
+                },
+                {
+                    "code": "24",
+                    "char": "ن",
+                    "county": "شوشتر"
+                },
+                {
+                    "code": "24",
+                    "char": "ه",
+                    "county": "ماهشهر"
+                },
+                {
+                    "code": "24",
+                    "char": "ه",
+                    "county": "شادگان"
+                },
+                {
+                    "code": "24",
+                    "char": "و",
+                    "county": "شوش"
+                },
+                {
+                    "code": "24",
+                    "char": "ی",
+                    "county": "ایذه"
+                }
+            ]
+        },
+        {
+            "province": "زنجان",
+            "codes": [ "87", "97" ],
+            "allocations": []
+        },
+        {
+            "province": "سمنان",
+            "codes": [ "86", "96" ],
+            "allocations": []
+        },
+        {
+            "province": "سیستان و بلوچستان",
+            "codes": [ "85", "95" ],
+            "allocations": []
+        },
+        {
+            "province": "فارس",
+            "codes": [ "63", "73", "83", "93" ],
+            "allocations": [
+                {
+                    "code": "73",
+                    "char": "ب",
+                    "county": "جهرم"
+                },
+                {
+                    "code": "73",
+                    "char": "ج",
+                    "county": "لارستان"
+                },
+                {
+                    "code": "73",
+                    "char": "د",
+                    "county": "داراب"
+                },
+                {
+                    "code": "73",
+                    "char": "س",
+                    "county": "فسا"
+                },
+                {
+                    "code": "73",
+                    "char": "ص",
+                    "county": "کازرون"
+                },
+                {
+                    "code": "73",
+                    "char": "ط",
+                    "county": "فیروزآباد"
+                },
+                {
+                    "code": "73",
+                    "char": "ق",
+                    "county": "آباده"
+                },
+                {
+                    "code": "73",
+                    "char": "ل",
+                    "county": "مرودشت"
+                },
+                {
+                    "code": "73",
+                    "char": "م",
+                    "county": "لامرد"
+                },
+                {
+                    "code": "73",
+                    "char": "ن",
+                    "county": "نیریز"
+                },
+                {
+                    "code": "73",
+                    "char": "ه",
+                    "county": "اقلید"
+                },
+                {
+                    "code": "73",
+                    "char": "و",
+                    "county": "استهبان"
+                },
+                {
+                    "code": "73",
+                    "char": "ی",
+                    "county": "سپیدان"
+                },
+                {
+                    "code": "73",
+                    "char": "ی",
+                    "county": "ممسنی"
+                }
+            ]
+        },
+        {
+            "province": "قزوین",
+            "codes": [ "79", "89" ],
+            "allocations": [
+                {
+                    "code": "89",
+                    "char": "ب",
+                    "county": "تاکستان"
+                },
+                {
+                    "code": "89",
+                    "char": "ج",
+                    "county": "بوئین زهرا"
+                },
+                {
+                    "code": "89",
+                    "char": "ج",
+                    "county": "آوج"
+                },
+                {
+                    "code": "89",
+                    "char": "د",
+                    "county": "آبیک"
+                }
+            ]
+        },
+        {
+            "province": "قم",
+            "codes": [ "16" ],
+            "allocations": []
+        },
+        {
+            "province": "کردستان",
+            "codes": [ "51", "61" ],
+            "allocations": []
+        },
+        {
+            "province": "کرمان",
+            "codes": [ "45", "65", "75" ],
+            "allocations": []
+        },
+        {
+            "province": "کرمانشاه",
+            "codes": [ "19", "29", "39" ],
+            "allocations": []
+        },
+        {
+            "province": "کهگیلویه و بویراحمد",
+            "codes": [ "49" ],
+            "allocations": []
+        },
+        {
+            "province": "گلستان",
+            "codes": [ "59", "69" ],
+            "allocations": []
+        },
+        {
+            "province": "گیلان",
+            "codes": [ "46", "56", "76" ],
+            "allocations": [
+                {
+                    "code": "56",
+                    "char": "ب",
+                    "county": "انزلی"
+                },
+                {
+                    "code": "56",
+                    "char": "ج",
+                    "county": "لاهیجان"
+                },
+                {
+                    "code": "56",
+                    "char": "د",
+                    "county": "آستارا"
+                },
+                {
+                    "code": "56",
+                    "char": "س",
+                    "county": "طالش"
+                },
+                {
+                    "code": "56",
+                    "char": "ص",
+                    "county": "رودسر"
+                },
+                {
+                    "code": "56",
+                    "char": "ط",
+                    "county": "رودبار"
+                },
+                {
+                    "code": "56",
+                    "char": "ق",
+                    "county": "صومعه‌سرا"
+                },
+                {
+                    "code": "56",
+                    "char": "ل",
+                    "county": "فومن"
+                },
+                {
+                    "code": "56",
+                    "char": "م",
+                    "county": "لنگرود"
+                },
+                {
+                    "code": "56",
+                    "char": "ن",
+                    "county": "رضوان‌شهر"
+                },
+                {
+                    "code": "56",
+                    "char": "ه",
+                    "county": "ماسال"
+                },
+                {
+                    "code": "56",
+                    "char": "و",
+                    "county": "املش"
+                },
+                {
+                    "code": "56",
+                    "char": "ی",
+                    "county": "شفت"
+                }
+            ]
+        },
+        {
+            "province": "لرستان",
+            "codes": [ "31", "41" ],
+            "allocations": []
+        },
+        {
+            "province": "مازندران",
+            "codes": [ "62", "72", "82", "92" ],
+            "allocations": []
+        },
+        {
+            "province": "مرکزی",
+            "codes": [ "47", "57" ],
+            "allocations": []
+        },
+        {
+            "province": "هرمزگان",
+            "codes": [ "84", "94" ],
+            "allocations": [
+                {
+                    "code": "94",
+                    "char": "ب",
+                    "county": "میناب"
+                },
+                {
+                    "code": "94",
+                    "char": "م",
+                    "county": "میناب"
+                },
+                {
+                    "code": "94",
+                    "char": "ج",
+                    "county": "بندر لنگه"
+                },
+                {
+                    "code": "94",
+                    "char": "ن",
+                    "county": "بندر لنگه"
+                },
+                {
+                    "code": "94",
+                    "char": "د",
+                    "county": "رودان"
+                },
+                {
+                    "code": "94",
+                    "char": "ل",
+                    "county": "قشم"
+                }
+            ]
+        },
+        {
+            "province": "همدان",
+            "codes": [ "18", "28" ],
+            "allocations": []
+        },
+        {
+            "province": "یزد",
+            "codes": [ "54", "64" ],
+            "allocations": []
+        }
+    ]
+}
