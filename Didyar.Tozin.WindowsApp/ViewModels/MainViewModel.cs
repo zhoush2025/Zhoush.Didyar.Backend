@@ -22,19 +22,26 @@ public partial class MainViewModel : ObservableObject
 	private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 	private readonly IAuthService _auth;
 	private readonly IWindowService _windows;
+	private readonly AuthSession _session;
+	private readonly ISyncService _sync;
 
-	public MainViewModel(IAuthService auth, IWindowService windows, AuthSession session)
+	public MainViewModel(IAuthService auth, IWindowService windows, AuthSession session, ISyncService sync)
 	{
 		_auth = auth;
 		_windows = windows;
+		_session = session;
+		_sync = sync;
 
 		CurrentUserName = string.IsNullOrWhiteSpace(session.User?.FullName)
 			? "کاربر"
 			: session.User!.FullName;
 
+		_session.Changed += OnSessionChanged;
+
 		_clockTimer.Tick += (_, _) => UpdateClock();
 		_clockTimer.Start();
 		UpdateClock();
+		RefreshPendingCount();
 	}
 
 	/// <summary>نام کاربر واردشده؛ بعد از Logout با ساخت MainViewModel جدید به‌روز می‌شود.</summary>
@@ -54,7 +61,30 @@ public partial class MainViewModel : ObservableObject
 	/// <summary>بعد از خروج تأییدشده، View این رویداد را می‌گیرد و پنجره را می‌بندد.</summary>
 	public event Action? LogoutRequested;
 
-	public void StopClock() => _clockTimer.Stop();
+	/// <summary>true یعنی با ورود آفلاین (بدون توکن) وارد شده‌ایم؛ نشان «حالت آفلاین» را روشن می‌کند.</summary>
+	public bool IsOffline => _session.IsOffline;
+
+	/// <summary>تعداد موارد ثبت‌شده‌ی آفلاین که هنوز به سرور نرفته‌اند.</summary>
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasPending))]
+	private int _pendingCount;
+
+	public bool HasPending => PendingCount > 0;
+
+	private void OnSessionChanged() => OnPropertyChanged(nameof(IsOffline));
+
+	private void RefreshPendingCount()
+	{
+		try { PendingCount = _sync.GetPendingCount(); }
+		catch { PendingCount = 0; }
+	}
+
+	// هنگام بسته شدن پنجره صدا زده می‌شود: ساعت متوقف و اشتراک رویداد نشست آزاد می‌شود
+	public void StopClock()
+	{
+		_clockTimer.Stop();
+		_session.Changed -= OnSessionChanged;
+	}
 
 	private void UpdateClock()
 	{
@@ -69,26 +99,18 @@ public partial class MainViewModel : ObservableObject
 	[RelayCommand]
 	private void RegisterWeighing() => _windows.ShowDialog<RegisterWeighingViewModel>();
 
+	[RelayCommand(CanExecute = nameof(CanRunWhenIdle))]
+	private void Sync()
+	{
+		_windows.ShowDialog<SyncViewModel>();
+		RefreshPendingCount();
+	}
+
 	//[RelayCommand]
 	//private void CompletedWeighings() => _windows.ShowDialog<CompletedWeighingsViewModel>();
 
 	//[RelayCommand]
 	//private void PrintSettings() => _windows.ShowDialog<PrintSettingsViewModel>();
-
-	[RelayCommand(CanExecute = nameof(CanRunWhenIdle))]
-	private async Task SyncAsync()
-	{
-		IsBusy = true;
-		try
-		{
-			// TODO: دریافت و همگام‌سازی اطلاعات از سرور (مثلاً await _syncService.SyncAsync())
-			await Task.CompletedTask;
-		}
-		finally
-		{
-			IsBusy = false;
-		}
-	}
 
 	[RelayCommand(CanExecute = nameof(CanRunWhenIdle))]
 	private void Logout()

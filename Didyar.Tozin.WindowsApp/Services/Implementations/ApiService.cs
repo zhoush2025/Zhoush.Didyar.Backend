@@ -72,7 +72,9 @@ public class ApiService : IApiService
 
 		return ApiResponse<T>.Fail(
 			string.IsNullOrWhiteSpace(response.ReasonPhrase) ? "خطای نامشخص از سمت سرور" : response.ReasonPhrase,
-			MapHttpStatus(response.StatusCode));
+			MapHttpStatus(response.StatusCode),
+			isNetworkError: response.StatusCode is
+				HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout);
 	}
 
 	private static ResponseStatusCode MapHttpStatus(HttpStatusCode code) => code switch
@@ -85,8 +87,8 @@ public class ApiService : IApiService
 
 	private static ApiResponse<T> HandleException<T>(Exception ex) => ex switch
 	{
-		OperationCanceledException => ApiResponse<T>.Fail("زمان درخواست به پایان رسید."),
-		HttpRequestException => ApiResponse<T>.Fail("ارتباط با سرور برقرار نشد."),
+		OperationCanceledException => ApiResponse<T>.Fail("زمان درخواست به پایان رسید.", isNetworkError: true),
+		HttpRequestException => ApiResponse<T>.Fail("ارتباط با سرور برقرار نشد.", isNetworkError: true),
 		JsonException => ApiResponse<T>.Fail("ساختار پاسخ سرور نامعتبر است."),
 		_ => ApiResponse<T>.Fail(ex.Message)
 	};

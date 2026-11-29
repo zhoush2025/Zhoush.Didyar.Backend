@@ -119,8 +119,22 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock Grid.Column="1" Text="ثبت توزین جدید" FontSize="12" Foreground="#9AA5B4"
-                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="ثبت توزین جدید" FontSize="12" Foreground="#9AA5B4" VerticalAlignment="Center"/>
+
+                            <Border Margin="14,0,0,0" Padding="9,3" CornerRadius="6"
+                                    Background="#3A2A06" BorderBrush="{StaticResource BrushAmber}" BorderThickness="1"
+                                    ToolTip="اطلاعات این توزین فقط در دیتابیس محلی ذخیره می‌شود"
+                                    Visibility="{Binding IsOffline, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="CloudOffOutline" Width="13" Height="13"
+                                                            Foreground="{StaticResource BrushAmber}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="حالت آفلاین" FontSize="10" FontWeight="Bold"
+                                           Foreground="{StaticResource BrushAmber}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="بزرگ‌نمایی" Click="MaximizeButton_Click">

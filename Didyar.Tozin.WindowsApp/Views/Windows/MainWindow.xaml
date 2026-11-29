@@ -17,6 +17,10 @@
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.BitmapScalingMode="HighQuality">
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
     <!-- کلیدهای میان‌بر برای اپراتور: F2 تا F5 -->
     <Window.InputBindings>
         <KeyBinding Key="F2" Command="{Binding RegisterWeighingCommand}"/>
@@ -67,8 +71,23 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock Grid.Column="1" Text="داشبورد اصلی" FontSize="12" Foreground="#9AA5B4"
-                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="داشبورد اصلی" FontSize="12" Foreground="#9AA5B4" VerticalAlignment="Center"/>
+
+                            <!-- نشانگر حالت آفلاین -->
+                            <Border Margin="14,0,0,0" Padding="9,3" CornerRadius="6"
+                                    Background="#3A2A06" BorderBrush="{StaticResource BrushAmber}" BorderThickness="1"
+                                    ToolTip="با ورود آفلاین وارد شده‌اید؛ برای ارتباط با سرور از «دریافت اطلاعات از سرور» استفاده کنید"
+                                    Visibility="{Binding IsOffline, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="CloudOffOutline" Width="13" Height="13"
+                                                            Foreground="{StaticResource BrushAmber}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="حالت آفلاین" FontSize="10" FontWeight="Bold"
+                                           Foreground="{StaticResource BrushAmber}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="کمینه کردن" Click="MinimizeButton_Click">
@@ -265,8 +284,16 @@
                                         </Grid>
                                         <TextBlock Text="دریافت اطلاعات از سرور" FontSize="14" FontWeight="Bold"
                                                Foreground="{StaticResource BrushInk}" Margin="0,16,0,0"/>
-                                        <TextBlock Text="همگام‌سازی اطلاعات با سامانه مرکزی" FontSize="11"
+                                        <TextBlock Text="ارسال اطلاعات ثبت‌نشده و دریافت مجدد اطلاعات از سامانه مرکزی" FontSize="11"
                                                Foreground="{StaticResource BrushMuted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+                                        <!-- تعداد موارد ارسال‌نشده -->
+                                        <Border Background="#FEF3C7" BorderBrush="#F5D78A" BorderThickness="1" CornerRadius="5"
+                                            Padding="8,3" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                            Visibility="{Binding HasPending, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding PendingCount, StringFormat={}{0} مورد ارسال‌نشده}"
+                                                   FontSize="10" FontWeight="Bold" Foreground="#B45309"/>
+                                        </Border>
                                         <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                             <TextBlock Text="دریافت اطلاعات" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushTeal}"/>
                                             <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="14" Height="14"

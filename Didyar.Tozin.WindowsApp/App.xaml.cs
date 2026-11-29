@@ -10,6 +10,8 @@ using Microsoft.Extensions.Logging;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Didyar.Tozin.WindowsApp.Data;
+using Didyar.Tozin.WindowsApp.Models.Enums;
 
 namespace Didyar.Tozin.WindowsApp;
 
@@ -46,6 +48,12 @@ public partial class App : Application
 			client.Timeout = TimeSpan.FromSeconds(apiSettings.TimeoutSeconds);
 		}).AddHttpMessageHandler<AuthTokenHandler>();
 
+		// Local database (SQLite)
+		services.AddSingleton<LocalDatabase>();
+		services.AddSingleton<ILocalUserStore, LocalUserStore>();
+		services.AddSingleton<ILocalCatalogStore, LocalCatalogStore>();
+		services.AddSingleton<ILocalSyncStore, LocalSyncStore>();
+
 		// Services
 		services.AddTransient<IAuthService, AuthService>();
 		services.AddSingleton<IWindowService, WindowService>();
@@ -53,19 +61,21 @@ public partial class App : Application
 		services.AddTransient<IBasicDataService, BasicDataService>();
 		services.AddTransient<IVehicleTypeService, VehicleTypeService>();
 		services.AddTransient<IScaleService, SerialScaleService>();
+		services.AddTransient<ISyncService, SyncService>();
 
 		// ViewModels + Windows
 		services.AddTransient<LoginViewModel>();
 		services.AddTransient<LoginWindow>();
 
 		services.AddTransient<MainViewModel>();
-		services.AddTransient<MainWindow>(); // Transient: بعد از Logout باید دوباره ساخته شود
+		services.AddTransient<MainWindow>();
 
 		// پنجره‌های منو (هر ViewModel ← یک Window)
 		var windows = new WindowRegistry();
 		services.AddSingleton(windows);
 		windows.Add<RegisterWeighingViewModel, RegisterWeighingWindow>(services); 
 		windows.Add<AddItemDialogViewModel, AddItemDialogWindow>(services);
+		windows.Add<SyncViewModel, SyncWindow>(services);
 		//windows.Add<CompletedWeighingsViewModel, CompletedWeighingsWindow>(services);
 		//windows.Add<PrintSettingsViewModel, PrintSettingsWindow>(services);
 	}
@@ -78,6 +88,18 @@ public partial class App : Application
 		ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
 		await _host.StartAsync();
+
+		try
+		{
+			_host.Services.GetRequiredService<LocalDatabase>().Initialize();
+		}
+		catch (Exception ex)
+		{
+			_host.Services.GetRequiredService<IWindowService>().ShowMessage(
+				$"ساخت یا باز کردن دیتابیس محلی ممکن نشد؛ برنامه بدون حالت آفلاین اجرا می‌شود.\n{ex.Message}",
+				"دیتابیس محلی",
+				DialogKind.Warning);
+		}
 
 		while (true)
 		{

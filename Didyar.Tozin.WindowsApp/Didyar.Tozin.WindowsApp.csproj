@@ -25,6 +25,7 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
 		<PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
 		<PackageReference Include="System.IO.Ports" Version="9.0.0" />
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

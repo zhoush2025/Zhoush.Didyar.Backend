@@ -44,6 +44,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 			? "کاربر"
 			: session.User!.FullName;
 
+		IsOffline = session.IsOffline;
+
 		// زمان ثبت = لحظه‌ی باز شدن فرم؛ بعد از آن تغییر نمی‌کند
 		DateTimeText = PersianDateHelper.FormatDateTime(DateTime.Now);
 	}
@@ -109,6 +111,9 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 	/// <summary>مبلغ به تومان؛ فقط رقم نگه داشته می‌شود (ارقام فارسی هم تبدیل می‌شوند).</summary>
 	[ObservableProperty] private string _amountText = string.Empty;
+
+	/// <summary>نشانگر «حالت آفلاین» در نوار عنوان.</summary>
+	public bool IsOffline { get; }
 
 	public string AmountDisplay =>
 		long.TryParse(AmountText, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && v > 0
