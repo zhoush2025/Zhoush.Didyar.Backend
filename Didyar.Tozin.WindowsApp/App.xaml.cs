@@ -53,6 +53,7 @@ public partial class App : Application
 		services.AddSingleton<ILocalUserStore, LocalUserStore>();
 		services.AddSingleton<ILocalCatalogStore, LocalCatalogStore>();
 		services.AddSingleton<ILocalSyncStore, LocalSyncStore>();
+		services.AddSingleton<ILocalWeighingStore, LocalWeighingStore>();
 
 		// Services
 		services.AddTransient<IAuthService, AuthService>();
@@ -62,6 +63,7 @@ public partial class App : Application
 		services.AddTransient<IVehicleTypeService, VehicleTypeService>();
 		services.AddTransient<IScaleService, SerialScaleService>();
 		services.AddTransient<ISyncService, SyncService>();
+		services.AddTransient<IWeighingService, WeighingService>();
 
 		// ViewModels + Windows
 		services.AddTransient<LoginViewModel>();

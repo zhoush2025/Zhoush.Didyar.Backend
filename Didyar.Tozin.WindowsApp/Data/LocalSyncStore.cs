@@ -82,6 +82,7 @@ public sealed class LocalSyncStore : ILocalSyncStore
 		using var cmd = c.Command("""
 			DELETE FROM BasicData WHERE Id = $new AND Id <> $old;
 			UPDATE BasicData SET Id = $new, IsPendingSync = 0 WHERE Id = $old;
+			UPDATE WeighingPasses SET CargoTypeId = $new WHERE CargoTypeId = $old;
 			""");
 		cmd.P("$old", localId.ToString()).P("$new", serverId.ToString()).ExecuteNonQuery();
 	}
@@ -92,6 +93,7 @@ public sealed class LocalSyncStore : ILocalSyncStore
 		using var cmd = c.Command("""
 			DELETE FROM VehicleTypes WHERE VehicleTypeId = $new AND VehicleTypeId <> $old;
 			UPDATE VehicleTypes SET VehicleTypeId = $new, IsPendingSync = 0 WHERE VehicleTypeId = $old;
+			UPDATE Weighings SET VehicleTypeId = $new WHERE VehicleTypeId = $old;
 			""");
 		cmd.P("$old", localId.ToString()).P("$new", serverId.ToString()).ExecuteNonQuery();
 	}

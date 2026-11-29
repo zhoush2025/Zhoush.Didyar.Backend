@@ -62,6 +62,48 @@ public sealed class LocalDatabase
 			MetaKey   TEXT NOT NULL PRIMARY KEY,
 			MetaValue TEXT NOT NULL
 		);
+		""",
+		// ───── نسخه‌ی ۳: توزین‌ها ─────
+		"""
+		CREATE TABLE Weighings (
+			WeighingId       TEXT    NOT NULL PRIMARY KEY,
+			Status           INTEGER NOT NULL,              -- 0 باز (موقت) ، 1 نهایی ، 2 لغو
+			PlateKey         TEXT    NOT NULL,
+			PlateP1          TEXT    NOT NULL,
+			PlateP2          TEXT    NOT NULL,
+			PlateP3          TEXT    NOT NULL,
+			PlateP4          TEXT    NOT NULL,
+			DriverName       TEXT    NOT NULL DEFAULT '',
+			CompanyName      TEXT    NOT NULL DEFAULT '',
+			VehicleTypeId    TEXT,
+			VehicleTypeTitle TEXT,
+			ReceiptNumber    TEXT    NOT NULL DEFAULT '',
+			Serial           TEXT    NOT NULL DEFAULT '',
+			AmountToman      INTEGER NOT NULL DEFAULT 0,
+			PaymentStatus    INTEGER NOT NULL DEFAULT 0,    -- 0 نامشخص ، 1 پرداخت‌شده ، 2 پرداخت‌نشده
+			OperatorName     TEXT    NOT NULL,
+			CreatedAt        TEXT    NOT NULL,
+			UpdatedAt        TEXT    NOT NULL,
+			CompletedAt      TEXT
+		);
+		CREATE INDEX IX_Weighings_Plate_Status ON Weighings (PlateKey, Status);
+
+		CREATE TABLE WeighingPasses (
+			PassId        TEXT    NOT NULL PRIMARY KEY,
+			WeighingId    TEXT    NOT NULL,
+			Sequence      INTEGER NOT NULL,
+			Kind          INTEGER NOT NULL,                 -- 0 خالی ، 1 پر
+			WeightKg      TEXT    NOT NULL,
+			CargoTypeId   TEXT,
+			CargoTypeText TEXT,
+			StationId     TEXT    NOT NULL,
+			StationName   TEXT    NOT NULL,
+			MeasuredAt    TEXT    NOT NULL,
+			OperatorName  TEXT    NOT NULL,
+			IsManual      INTEGER NOT NULL DEFAULT 0,
+			RawData       TEXT
+		);
+		CREATE UNIQUE INDEX UX_WeighingPasses_Seq ON WeighingPasses (WeighingId, Sequence);
 		"""
 	};
 

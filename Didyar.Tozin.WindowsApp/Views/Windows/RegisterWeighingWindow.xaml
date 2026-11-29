@@ -75,6 +75,41 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- چیپ خودروهای در انتظار -->
+        <Style x:Key="Weighing.Chip" TargetType="Button">
+            <Setter Property="Background" Value="#FFFBEB"/>
+            <Setter Property="BorderBrush" Value="#F5D78A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FEF3C7"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BrushAmber}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value=".8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value=".5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <!-- اندازه طراحی: 1380x860 — کل محتوا با اندازه پنجره مقیاس می‌شود -->
@@ -160,8 +195,17 @@
                     <Grid Grid.Column="0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
+                            <!-- 0: پیشرفت بارگذاری -->
                             <RowDefinition Height="Auto"/>
+                            <!-- 1: خطای دریافت اطلاعات -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- 2: پیام نتیجه -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- 3: خودروهای در انتظار -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- 4: کارت توزین باز -->
                             <RowDefinition Height="*"/>
+                            <!-- 5: فرم -->
                         </Grid.RowDefinitions>
 
                         <ProgressBar Grid.Row="0" Height="3" IsIndeterminate="True" Margin="0,0,0,10"
@@ -187,7 +231,111 @@
                             </Grid>
                         </Border>
 
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <!-- پیام نتیجه‌ی آخرین عملیات -->
+                        <Border Grid.Row="2" CornerRadius="8" BorderThickness="1" Padding="14,10" Margin="0,0,0,14"
+                            Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#DCFCE7"/>
+                                    <Setter Property="BorderBrush" Value="#86EFAC"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding NoticeIsError}" Value="True">
+                                            <Setter Property="Background" Value="#FEE2E2"/>
+                                            <Setter Property="BorderBrush" Value="#FCA5A5"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding Notice}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushInk}" TextWrapping="Wrap" LineHeight="20"/>
+                        </Border>
+
+                        <!-- خودروهای در انتظار (ثبت موقت) -->
+                        <Border Grid.Row="3" Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}"
+                            BorderThickness="1" CornerRadius="10" Padding="16,12,16,6" Margin="0,0,0,14"
+                            Visibility="{Binding HasOpenWeighings, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <iconPacks:PackIconMaterial Kind="TimerSand" Width="16" Height="16"
+                                                            Foreground="{StaticResource BrushAmberDark}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="خودروهای در انتظار بازگشت" FontSize="13" FontWeight="Bold"
+                                           Foreground="{StaticResource BrushInk}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    <Border Background="{StaticResource BrushAmber}" CornerRadius="9" Padding="8,1" Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding OpenWeighingCount}" FontSize="11" FontWeight="Bold"
+                                               Foreground="{StaticResource BrushInk}"/>
+                                    </Border>
+                                    <TextBlock Text="برای ثبت وزن بعدی روی خودرو کلیک کنید" FontSize="10"
+                                           Foreground="{StaticResource BrushMuted}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Padding="0,0,0,10">
+                                    <ItemsControl ItemsSource="{Binding OpenWeighings}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Weighing.Chip}"
+                                                    Command="{Binding DataContext.SelectOpenWeighingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding PlateDisplay}" FontFamily="Consolas" FontSize="15"
+                                                               FontWeight="Bold" Foreground="{StaticResource BrushInk}"
+                                                               FlowDirection="LeftToRight" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Summary}" FontSize="10"
+                                                               Foreground="#92400E" Margin="0,4,0,0"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- توزین بازِ هم‌پلاک: وزن جدید به آن اضافه می‌شود -->
+                        <Border Grid.Row="4" Background="#FEF3C7" BorderBrush="#F5D78A" BorderThickness="1" CornerRadius="10"
+                            Padding="18,14" Margin="0,0,0,14"
+                            Visibility="{Binding HasActiveWeighing, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="LinkVariant" Width="20" Height="20"
+                                                            Foreground="#B45309" VerticalAlignment="Center"/>
+                                    <StackPanel Margin="10,0,0,0">
+                                        <TextBlock Text="این خودرو یک توزین باز دارد" FontSize="13" FontWeight="Bold" Foreground="#78350F"/>
+                                        <TextBlock Text="وزن جدید به همین توزین اضافه می‌شود (تجمیع بر اساس پلاک)"
+                                               FontSize="11" Foreground="#92400E" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <ItemsControl ItemsSource="{Binding ActivePassLines}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontSize="12" Foreground="#78350F" Margin="0,2,0,0"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="{Binding NetPreviewText}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="#B45309" Margin="0,8,0,0"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding FinalizeActiveCommand}"
+                                        MinHeight="34" Padding="12,6" Content="نهایی‌کردن بدون وزن جدید"
+                                        ToolTip="توزین را با همین وزن‌های ثبت‌شده ببندد"/>
+                                    <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding StartNewInsteadCommand}"
+                                        MinHeight="34" Padding="12,6" Margin="8,0,0,0" Content="توزین جدید (جدا از این)"
+                                        ToolTip="برای این پلاک یک توزین تازه بساز و به توزین باز اضافه نکن"/>
+                                    <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding CancelActiveCommand}"
+                                        MinHeight="34" Padding="12,6" Margin="8,0,0,0" Content="لغو توزین باز"
+                                        Foreground="{StaticResource BrushRed}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
 
                                 <!-- ═════ کارت ۱: اطلاعات ثبت ═════ -->
@@ -330,7 +478,7 @@
                                             </StackPanel>
 
                                             <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
-                                                <TextBlock Text="نوع بار" Style="{StaticResource Form.Label}"/>
+                                                <TextBlock Text="{Binding CargoLabel}" Style="{StaticResource Form.Label}"/>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -581,12 +729,21 @@
                     BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0">
                     <Grid Margin="24,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveCommand}"
-                                MinWidth="170">
+                            <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveTemporaryCommand}"
+                                MinWidth="150" ToolTip="ثبت این وزن و نگه‌داشتن خودرو در لیست انتظار تا دوباره بیاید">
                                 <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="ContentSaveOutline" Width="17" Height="17"
-                                                            VerticalAlignment="Center"/>
-                                    <TextBlock Text="ثبت توزین" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                    <iconPacks:PackIconMaterial Kind="TimerSand" Width="17" Height="17" VerticalAlignment="Center"/>
+                                    <TextBlock Text="ثبت موقت" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveFinalCommand}"
+                                Background="{StaticResource BrushGreen}" Foreground="White"
+                                MinWidth="150" Margin="10,0,0,0"
+                                ToolTip="ثبت این وزن و بستن توزین (خودرو دیگر برنمی‌گردد)">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="CheckCircleOutline" Width="17" Height="17" VerticalAlignment="Center"/>
+                                    <TextBlock Text="ثبت نهایی" Margin="9,0,0,0" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
 

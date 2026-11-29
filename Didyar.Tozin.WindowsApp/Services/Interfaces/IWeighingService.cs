@@ -1,0 +1,13 @@
+﻿using Didyar.Tozin.WindowsApp.Models.Weighings;
+
+namespace Didyar.Tozin.WindowsApp.Services.Interfaces;
+
+/// <summary>ثبت توزین (فعلاً فقط لوکال). خطاها عمداً بیرون پرتاب می‌شوند تا کاربر ببیند.</summary>
+public interface IWeighingService
+{
+	Task<Weighing?> FindOpenByPlateAsync(string plateKey);
+	Task<List<Weighing>> GetOpenAsync();
+	Task<Weighing> SavePassAsync(Weighing header, WeighingPass pass, bool finalize);
+	Task<Weighing> FinalizeAsync(Guid weighingId);
+	Task CancelAsync(Guid weighingId);
+}

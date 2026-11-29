@@ -6,6 +6,7 @@ using Didyar.Tozin.WindowsApp.Models.Enums;
 using Didyar.Tozin.WindowsApp.Models.Scale;
 using Didyar.Tozin.WindowsApp.Models.Stations;
 using Didyar.Tozin.WindowsApp.Models.VehicleTypes;
+using Didyar.Tozin.WindowsApp.Models.Weighings;
 using Didyar.Tozin.WindowsApp.Services.Implementations;
 using Didyar.Tozin.WindowsApp.Services.Interfaces;
 using System.Collections.ObjectModel;
@@ -30,7 +31,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		IVehicleTypeService vehicleTypeService,
 		IScaleService scale,
 		IWindowService windows,
-		AuthSession session)
+		AuthSession session,
+		IWeighingService weighings)
 	{
 		_stationService = stationService;
 		_basicDataService = basicDataService;
@@ -39,6 +41,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		_scale.WeightReceived += OnScaleWeightReceived;
 		_scale.ConnectionChanged += OnScaleConnectionChanged;
 		_windows = windows;
+		_weighings = weighings;
 
 		OperatorName = string.IsNullOrWhiteSpace(session.User?.FullName)
 			? "کاربر"
@@ -63,7 +66,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	private string _dateTimeText = string.Empty;
 
 	[ObservableProperty]
-	[NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+	[NotifyCanExecuteChangedFor(nameof(SaveTemporaryCommand))]
+	[NotifyCanExecuteChangedFor(nameof(SaveFinalCommand))]
 	private bool _isLoading;
 
 	[ObservableProperty]
@@ -79,7 +83,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	[NotifyPropertyChangedFor(nameof(CameraTitle))]
 	[NotifyPropertyChangedFor(nameof(CameraStatusText))]
 	[NotifyPropertyChangedFor(nameof(CameraUrl))]
-	[NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+	[NotifyCanExecuteChangedFor(nameof(SaveTemporaryCommand))]
+	[NotifyCanExecuteChangedFor(nameof(SaveFinalCommand))]
 	private StationDto? _selectedStation;
 
 	[ObservableProperty] private string _receiptNumber = string.Empty;
@@ -407,6 +412,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 		try
 		{
+			await RefreshOpenWeighingsAsync();
+
 			var stationsTask = _stationService.GetStationsAsync(pageSize: 100);
 			var cargoTask = _basicDataService.GetItemsAsync(BasicDataTypes.CargoType);
 			var vehicleTask = _vehicleTypeService.GetVehicleTypesAsync(pageSize: 100);
@@ -444,39 +451,12 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		}
 	}
 
-	[RelayCommand(CanExecute = nameof(CanSave))]
-	private void Save()
-	{
-		// TODO: ارسال اطلاعات توزین به سرور (مرحله‌ی بعد)
-		// وزن ثبت‌شده: CurrentWeight (از باسکول یا ورودی دستی؛ IsManualWeight مشخص می‌کند منبعش چیست)
-		_windows.ShowMessage(
-			"ثبت اطلاعات در مرحله‌ی بعد پیاده‌سازی می‌شود.",
-			"ثبت توزین",
-			DialogKind.Info);
-	}
-
-	private bool CanSave() => !IsLoading && SelectedStation is not null;
-
 	/// <summary>پاک‌کردن فرم برای توزین بعدی؛ ایستگاه انتخاب‌شده حفظ می‌شود و وزن به حالت باسکول برمی‌گردد.</summary>
 	[RelayCommand]
 	private void Clear()
 	{
-		ReceiptNumber = string.Empty;
-		Serial = string.Empty;
-		PlateP1 = string.Empty;
-		PlateP2 = string.Empty;
-		PlateP3 = string.Empty;
-		PlateP4 = string.Empty;
-		DriverName = string.Empty;
-		SelectedVehicleType = null;
-		SelectedCargoType = null;
-		CompanyName = string.Empty;
-		IsEmptyWeight = false;
-		IsLoadedWeight = false;
-		IsPaid = false;
-		IsUnpaid = false;
-		AmountText = string.Empty;
-		IsManualWeight = false; // بازگشت به وزن باسکول برای توزین بعدی
+		ClearForm();
+		Notice = null;
 	}
 
 	/// <summary>دیالوگ افزودن نوع بار؛ بعد از ثبت، آیتم جدید به لیست اضافه و خودکار انتخاب می‌شود.</summary>
