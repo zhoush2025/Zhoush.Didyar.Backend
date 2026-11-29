@@ -12,3 +12,4 @@ public class DepartmentPersonConfiguration : IEntityTypeConfiguration<Department
 		builder.ToTable(TableNamesConst.DepartmentPerson, SchemaNamesConst.System);
 	}
 }
+

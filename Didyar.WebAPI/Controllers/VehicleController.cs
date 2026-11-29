@@ -10,9 +10,11 @@ using Didyar.Domain.Entities.Identity;
 using Didyar.Domain.Entities.System;
 using Didyar.Domain.Enums;
 using Didyar.Infrastructure.Implementations.Core;
+using Didyar.Infrastructure.Implementations.System;
 using Didyar.WebAPI.Attributes;
 using Didyar.WebAPI.Utils;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Didyar.WebAPI.Controllers;
 
@@ -24,12 +26,14 @@ public class VehicleController : ControllerBase
 	private readonly IVehicleRepository _vehicleRepository;
 	private readonly IBasicDataRepository _basicDataRepository;
 	private readonly IPersonRepository _personRepository;
+	private readonly IDepartmentVehicleRepository _departmentVehicleRepository;
 
-	public VehicleController(IVehicleRepository vehicleRepository, IBasicDataRepository basicDataRepository, IPersonRepository personRepository)
+	public VehicleController(IVehicleRepository vehicleRepository, IBasicDataRepository basicDataRepository, IPersonRepository personRepository, IDepartmentVehicleRepository departmentVehicleRepository)
 	{
 		_vehicleRepository = vehicleRepository;
 		_basicDataRepository = basicDataRepository;
 		_personRepository = personRepository;
+		_departmentVehicleRepository = departmentVehicleRepository;
 	}
 
 	[HttpPost("[action]")]
@@ -113,6 +117,13 @@ public class VehicleController : ControllerBase
 
 		await _vehicleRepository.AddAsync(vehicle, CancellationToken.None);
 
+		var departmentVehicles = model.DepartmentIds.Select(x => new DepartmentVehicle()
+		{
+			VehicleId = vehicle.VehicleId,
+			DepartmentId = x
+		}).ToList();
+		await _departmentVehicleRepository.AddRangeAsync(departmentVehicles, default);
+
 		return vehicle.VehicleId;
 	}
 
@@ -168,6 +179,14 @@ public class VehicleController : ControllerBase
 		vehicle.VehicleTypeId = model.VehicleTypeId;
 
 		await _vehicleRepository.UpdateAsync(vehicle, CancellationToken.None, clearChangeTracker: false);
+
+		await _departmentVehicleRepository.Entities.Where(x => x.VehicleId == model.VehicleId).ExecuteDeleteAsync();
+		var departmentVehicles = model.DepartmentIds.Select(x => new DepartmentVehicle()
+		{
+			VehicleId = vehicle.VehicleId,
+			DepartmentId = x
+		}).ToList();
+		await _departmentVehicleRepository.AddRangeAsync(departmentVehicles, default);
 
 		return companyId;
 	}

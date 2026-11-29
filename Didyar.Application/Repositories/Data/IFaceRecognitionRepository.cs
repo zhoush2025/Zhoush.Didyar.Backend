@@ -8,7 +8,7 @@ namespace Didyar.Application.Repositories.Data;
 
 public interface IFaceRecognitionRepository : IBaseRepository<FaceRecognition>
 {
-	ValueTask<bool> CheckDuplicate(Guid cameraId, DateTime dateTime);
+	ValueTask<bool> CheckDuplicate(Guid cameraId, DateTime dateTime, Guid? personId, float? similarityConfidence);
 	ValueTask<PaginationResponseDto<FaceRecognitionListDto>> GetList(FaceRecognitionListRequestDto model, Guid companyId);
 	ValueTask<List<FaceRecognitionListDto>> GetPersonActivity(PersonActivityRequestDto model);
 	ValueTask<Tuple<int, List<PersonnelMovementDto>>> GetPersonnelMovements(GetPersonnelMovementRequestDto model, Guid companyId);

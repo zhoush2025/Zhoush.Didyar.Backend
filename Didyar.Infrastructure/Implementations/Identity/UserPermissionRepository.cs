@@ -82,13 +82,13 @@ public class UserPermissionRepository : BaseRepository<UserPermission>, IUserPer
 
 
 			case UserPermissionItemType.Vehicle:
-				return await GetAccessibleItemsByGroupAsync(
+				return await GetAccessibleItemsByDepartmentAsync(
 					user,
 					UserPermissionItemType.Vehicle);
 
 
 			case UserPermissionItemType.Person:
-				return await GetAccessibleItemsByGroupAsync(
+				return await GetAccessibleItemsByDepartmentAsync(
 					user,
 					UserPermissionItemType.Person);
 		}
@@ -144,6 +144,72 @@ public class UserPermissionRepository : BaseRepository<UserPermission>, IUserPer
 				.Where(x =>
 					(filteredGroupItems == null && (groupItems.Contains(x.PersonId) || !_context.GroupItems.Any(y => y.ItemId == x.PersonId)))
 					|| (filteredGroupItems != null && filteredGroupItems.Contains(x.PersonId))
+				)
+				.Select(x => x.PersonId)
+				.ToListAsync();
+
+
+			return new AccessibleItemsResult
+			{
+				AccessToAll = false,
+				ItemIds = ids
+			};
+		}
+
+
+		return EmptyResult();
+	}
+
+	private async ValueTask<AccessibleItemsResult> GetAccessibleItemsByDepartmentAsync(User user, UserPermissionItemType itemType)
+	{
+		var departmentIds = user.Permissions
+			.Where(x => x.ItemType == UserPermissionItemType.Department)
+			.Select(x => x.ItemId)
+			.ToList();
+
+
+		var departments = await _context.Departments
+			.Include(x => x.Vehicles)
+			.Include(x => x.Persons)
+			.Where(x => departmentIds.Contains(x.DepartmentId))
+			.ToListAsync();
+
+		var accessibleVehicleIds = departments
+			.SelectMany(x => x.Vehicles)
+			.Select(x => x.VehicleId)
+			.Distinct()
+			.ToList();
+
+		var accessiblePersonIds = departments
+			.SelectMany(x => x.Persons)
+			.Select(x => x.PersonId)
+			.Distinct()
+			.ToList();
+
+
+		if (itemType == UserPermissionItemType.Vehicle)
+		{
+			var ids = await _context.Vehicles
+				.Where(x =>
+					(accessibleVehicleIds.Contains(x.VehicleId) || !_context.GroupItems.Any(y => y.ItemId == x.VehicleId))
+				)
+				.Select(x => x.VehicleId)
+				.ToListAsync();
+
+
+			return new AccessibleItemsResult
+			{
+				AccessToAll = false,
+				ItemIds = ids
+			};
+		}
+
+
+		if (itemType == UserPermissionItemType.Person)
+		{
+			var ids = await _context.Persons
+				.Where(x =>
+					(accessiblePersonIds.Contains(x.PersonId) || !_context.GroupItems.Any(y => y.ItemId == x.PersonId))
 				)
 				.Select(x => x.PersonId)
 				.ToListAsync();

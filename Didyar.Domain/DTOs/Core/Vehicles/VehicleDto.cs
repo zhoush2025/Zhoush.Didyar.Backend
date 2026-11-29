@@ -25,4 +25,6 @@ public class VehicleDto
 	public Guid? DriverId { get; set; }
 
 	public Guid? VehicleTypeId { get; set; }
+
+	public List<Guid> DepartmentIds { get; set; }
 }

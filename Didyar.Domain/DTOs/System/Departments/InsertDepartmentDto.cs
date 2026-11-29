@@ -13,4 +13,6 @@ public class InsertDepartmentDto
 	public List<Guid> GateIds { get; set; }
 
 	public List<Guid> PersonIds { get; set; }
+
+	public List<Guid> VehicleIds { get; set; }
 }

@@ -1,5 +1,4 @@
-﻿using Didyar.Domain.DTOs.Data.TrackPersons;
-using Didyar.Domain.DTOs.Shared;
+﻿using Didyar.Domain.DTOs.Shared;
 
 namespace Didyar.Domain.DTOs.Data.PlaqueDetections;
 
@@ -19,4 +18,5 @@ public class PlaqueDetectionListRequestDto : PaginationRequestDto
 	public int? MaximumDifferenceCount { get; set; }
 	public bool ShowPlaquesOnly { get; set; }
 	public int? TrafficCount { get; set; }
+	public bool ShowDeleted { get; set; } = false;
 }

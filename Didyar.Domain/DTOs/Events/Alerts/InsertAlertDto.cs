@@ -14,6 +14,8 @@ public class InsertAlertDto
 
 	public List<AlertNotificationTypes> NotificationTypes { get; set; }
 
+	public Guid? SmsTemplateId { get; set; }
+
 	public List<AlertDetailDto> Details { get; set; }
 
 	public List<AlertWeekScheduleDto> WeekSchedules { get; set; }

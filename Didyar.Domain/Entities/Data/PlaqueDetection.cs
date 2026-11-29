@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Didyar.Domain.Entities.Data;
 
-public class PlaqueDetection
+public class PlaqueDetection : BaseEntity
 {
 	[Key]
 	public Guid PlaqueDetectionId { get; set; }

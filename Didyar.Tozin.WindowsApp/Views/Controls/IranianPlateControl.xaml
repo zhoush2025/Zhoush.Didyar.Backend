@@ -1,0 +1,127 @@
+﻿<UserControl x:Class="Didyar.Tozin.WindowsApp.Views.Controls.IranianPlateControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Width="330" Height="60"
+             FlowDirection="LeftToRight"
+             Focusable="False">
+
+    <UserControl.Resources>
+        <!-- باکس‌های داخل پلاک: بدون کادر، متن وسط‌چین، خط کهربایی زیر باکس فعال -->
+        <Style x:Key="PlateBox" TargetType="TextBox">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="4,6"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="CaretBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Underline" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="#D5DAE1"
+                                           FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsHitTestVisible="False" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Underline" Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border x:Name="PlateBorder" Background="White" BorderBrush="#111827" BorderThickness="2" CornerRadius="8">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1.1*"/>
+                <ColumnDefinition Width="1.7*"/>
+                <ColumnDefinition Width="1.3*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- نوار آبی سمت چپ: پرچم و IR IRAN -->
+            <Border Grid.Column="0" Background="#0B3FA8" CornerRadius="6,0,0,6">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Grid Width="22" Height="14" HorizontalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Rectangle Grid.Row="0" Fill="#239F40"/>
+                        <Rectangle Grid.Row="1" Fill="White"/>
+                        <Rectangle Grid.Row="2" Fill="#DA0000"/>
+                    </Grid>
+                    <TextBlock Text="I.R." Foreground="White" FontSize="9" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <TextBlock Text="IRAN" Foreground="White" FontSize="9" FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- p1: دو رقم اول -->
+            <TextBox x:Name="P1Box" Grid.Column="1" Style="{StaticResource PlateBox}"
+                     MaxLength="2" Tag="۰۰"
+                     Text="{Binding P1, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="Digits_PreviewTextInput"
+                     PreviewKeyDown="Box_PreviewKeyDown"
+                     GotKeyboardFocus="Box_GotKeyboardFocus"
+                     TextChanged="P1Box_TextChanged"
+                     DataObject.Pasting="Digits_Pasting"/>
+
+            <!-- p2: حرف وسط (با تایپ مستقیم حرف انتخاب می‌شود) -->
+            <TextBox x:Name="LetterBox" Grid.Column="2" Style="{StaticResource PlateBox}"
+                     Tag="—" IsUndoEnabled="False"
+                     Text="{Binding P2, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="Letter_PreviewTextInput"
+                     PreviewKeyDown="Letter_PreviewKeyDown"
+                     GotKeyboardFocus="Box_GotKeyboardFocus"
+                     DataObject.Pasting="Letter_Pasting"/>
+
+            <!-- p3: سه رقم -->
+            <TextBox x:Name="P3Box" Grid.Column="3" Style="{StaticResource PlateBox}"
+                     MaxLength="3" Tag="۰۰۰"
+                     Text="{Binding P3, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="Digits_PreviewTextInput"
+                     PreviewKeyDown="Box_PreviewKeyDown"
+                     GotKeyboardFocus="Box_GotKeyboardFocus"
+                     TextChanged="P3Box_TextChanged"
+                     DataObject.Pasting="Digits_Pasting"/>
+
+            <!-- p4: کد شهر (دو رقم) با عنوان «ایران» -->
+            <Border x:Name="CityDivider" Grid.Column="4" BorderBrush="#111827" BorderThickness="2,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="IranText" Text="ایران" FontSize="10" FontWeight="Bold" Foreground="#111827"
+                               FlowDirection="RightToLeft" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    <TextBox x:Name="P4Box" Grid.Row="1" Style="{StaticResource PlateBox}"
+                             FontSize="22" Margin="6,0,6,6" MaxLength="2" Tag="۰۰"
+                             Text="{Binding P4, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewTextInput="Digits_PreviewTextInput"
+                             PreviewKeyDown="Box_PreviewKeyDown"
+                             GotKeyboardFocus="Box_GotKeyboardFocus"
+                             DataObject.Pasting="Digits_Pasting"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

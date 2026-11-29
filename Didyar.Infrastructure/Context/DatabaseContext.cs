@@ -5,6 +5,7 @@ using Didyar.Domain.Entities.Events;
 using Didyar.Domain.Entities.Identity;
 using Didyar.Domain.Entities.Module;
 using Didyar.Domain.Entities.System;
+using Didyar.Domain.Entities.Tozin;
 using Didyar.Domain.Enums;
 using Didyar.Infrastructure.ExtensionMethods;
 using Didyar.Infrastructure.Helpers;
@@ -45,6 +46,12 @@ public class DatabaseContext : IdentityDbContext<User, Role, Guid>
 	public DbSet<Alert> Alerts { get; set; }
 	public DbSet<Department> Departments { get; set; }
 	public DbSet<Shift> Shifts { get; set; }
+	public DbSet<CameraLog> CameraLogs { get; set; }
+	public DbSet<Software> Softwares { get; set; }
+	public DbSet<SmsTemplate> SmsTemplates { get; set; }
+	public DbSet<SmsSystemVariable> SmsSystemVariables { get; set; }
+	public DbSet<Station> Stations { get; set; }
+	public DbSet<Domain.Entities.Tozin.VehicleType> VehicleTypes { get; set; }
 
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
 	{

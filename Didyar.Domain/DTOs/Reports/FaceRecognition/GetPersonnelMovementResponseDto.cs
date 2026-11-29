@@ -21,6 +21,8 @@ public class PersonnelMovementDto
 	public string? PersianExitTime { get; set; }
 
 	public string Status { get; set; }
+
+	public int TotalAttendanceMinutes { get; set; }
 }
 
 public class GetPersonnelMovementResponseDto

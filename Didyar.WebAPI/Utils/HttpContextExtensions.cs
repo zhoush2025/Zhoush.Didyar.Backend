@@ -28,7 +28,6 @@ public static class HttpContextExtensions
 
 	public static Guid GetCompanyId(this HttpContext context)
 	{
-		//return Guid.Parse("7C9E41B7-7B5F-462C-8075-80A4AAE3612B");
 		try
 		{
 			Guid companyId = Guid.Parse(context.Request.Headers.FirstOrDefault(x => x.Key.ToLower() == "companyid").Value);

@@ -66,7 +66,7 @@ public class UserRepository : IUserRepository
 			Permissions = new InsertUserPermissionDto()
 			{
 				RoleIds = user.Permissions.Where(x => x.ItemType == UserPermissionItemType.Role).Select(x => x.ItemId).ToList(),
-				GroupIds = user.Permissions.Where(x => x.ItemType == UserPermissionItemType.Group).Select(x => x.ItemId).ToList(),
+				DepartmentIds = user.Permissions.Where(x => x.ItemType == UserPermissionItemType.Department).Select(x => x.ItemId).ToList(),
 			}
 		};
 

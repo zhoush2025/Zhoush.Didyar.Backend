@@ -33,7 +33,9 @@ public class InsertUserPermissionDto
 {
 	public List<Guid> RoleIds { get; set; }
 
-	public List<Guid> GroupIds { get; set; }
+	//public List<Guid> GroupIds { get; set; }
+
+	public List<Guid> DepartmentIds { get; set; }
 }
 
 public class InsertUserResultDto

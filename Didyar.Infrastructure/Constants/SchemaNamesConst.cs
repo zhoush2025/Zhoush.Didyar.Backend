@@ -8,5 +8,6 @@ public static class SchemaNamesConst
 	public static string Data = "Data";
 	public static string Module = "Module";
 	public static string Event = "Event";
+	public static string Tozin = "Tozin";
 }
 

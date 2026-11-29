@@ -9,6 +9,7 @@ using Didyar.WebAPI.Attributes;
 using Didyar.WebAPI.Utils;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Stimulsoft.Report;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -23,13 +24,15 @@ public class AccountController : ControllerBase
 	private readonly UserManager<User> _userManager;
 	private readonly RoleManager<Role> _roleManager;
 	private readonly IConfiguration _configuration;
+	private readonly IWebHostEnvironment _environment;
 
-	public AccountController(UserManager<User> userManager, IConfiguration configuration, RoleManager<Role> roleManager, IUserRepository userRepository)
+	public AccountController(UserManager<User> userManager, IConfiguration configuration, RoleManager<Role> roleManager, IUserRepository userRepository, IWebHostEnvironment environment)
 	{
 		_userManager = userManager;
 		_configuration = configuration;
 		_roleManager = roleManager;
 		_userRepository = userRepository;
+		_environment = environment;
 	}
 
 	[HttpGet("[action]")]
@@ -133,5 +136,38 @@ public class AccountController : ControllerBase
 		var result = await _userRepository.GetUserPermissions(userId, platform);
 
 		return result;
+	}
+
+	[HttpGet("download")]
+	public FileContentResult DownloadPdf()
+	{
+		var reportPath = Path.Combine(
+			_environment.ContentRootPath,
+			"wwwroot",
+			"Reports",
+			"Test.mrt"
+		);
+
+		//if (!System.IO.File.Exists(reportPath))
+		//	throw Exception;
+
+		var report = new StiReport();
+
+		report.Load(reportPath);
+
+		report.Render(false);
+
+		using var stream = new MemoryStream();
+
+		report.ExportDocument(
+			StiExportFormat.Pdf,
+			stream
+		);
+
+		return File(
+			stream.ToArray(),
+			"application/pdf",
+			"Test.pdf"
+		);
 	}
 }

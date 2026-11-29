@@ -41,10 +41,10 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 		_smsService = smsService;
 	}
 
-	public async ValueTask<bool> CheckDuplicate(Guid cameraId, DateTime dateTime)
+	public async ValueTask<bool> CheckDuplicate(Guid cameraId, DateTime dateTime, Guid? personId, float? similarityConfidence)
 	{
 		var result = await _context.FaceRecognitions
-			.AnyAsync(x => x.CameraId == cameraId && x.DateTime == dateTime);
+			.AnyAsync(x => x.CameraId == cameraId && x.DateTime == dateTime && x.SimilarityConfidence == similarityConfidence && x.PersonId == personId);
 
 		return result;
 	}
@@ -116,6 +116,7 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 		parameters.Add("@FaceRecognitionConfidence", model.FaceRecognitionConfidence, DbType.Int32);
 		parameters.Add("@PageIndex", model.PageIndex, DbType.Int32);
 		parameters.Add("@PageSize", model.PageSize, DbType.Int32);
+		parameters.Add("@ShowDeleted", model.ShowDeleted, DbType.Boolean);
 
 		var result = (await connection.QueryAsync<FaceRecognitionListDto>(
 			"[Data].[GetFaceRecognitionList]",
@@ -124,18 +125,7 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 
 		return new PaginationResponseDto<FaceRecognitionListDto>
 		{
-			Data = result.Select(x => new FaceRecognitionListDto
-			{
-				FaceRecognitionId = x.FaceRecognitionId,
-				PersonId = x.PersonId,
-				CameraName = x.CameraName,
-				GateName = x.GateName,
-				DateTime = x.DateTime,
-				PersonFullName = x.PersonFullName,
-				SimilarityConfidence = x.SimilarityConfidence,
-				Thumbnail = x.Thumbnail,      
-				ImageAddress = x.ImageAddress
-			}).ToList(),
+			Data = result,
 			TotalCount = result.FirstOrDefault()?.TotalCount ?? 0,
 		};
 	}
@@ -218,6 +208,7 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 		parameters.Add("@FilterAttendanceMinutes", model.FilterAttendanceMinutes, DbType.Int32);
 		parameters.Add("@RemoveGap", model.RemoveGap, DbType.Boolean);
 		parameters.Add("@GapMinutes", model.GapMinutes, DbType.Int32);
+		parameters.Add("@FaceRecognitionConfidence", model.FaceRecognitionConfidence, DbType.Int32);
 
 		using var multi = await connection.QueryMultipleAsync(
 			"[Data].[GetPersonnelMovements]",
@@ -271,12 +262,15 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 					$"{rtl}<b>نوع:</b> {item.AlertType.ToDisplayName()}\n" +
 					$"{rtl}<b>گیت:</b> {item.GateName}\n" +
 					$"{rtl}<b>پرسنل:</b> {personName}\n" +
-					$"{rtl}<b>تاریخ و زمان:</b> {model.DetectionDate.ToPersian()}\n\n";
+					$"{rtl}<b>تاریخ و زمان:</b> {model.DetectionDate.ToPersian()}\n\n" +
+					$"{rtl}━━━━━━━━━━━━━━━━━━\n" +
+					$"{rtl}🤖 <b>سامانه هوشمند دیدیار</b>";
 
 				var plaqueDetectionEvent = new DetectionEvent()
 				{
+					AlertId = item.AlertId,
 					DateTime = model.DetectionDate,
-					Contacts = item.Contacts,
+					Contacts = item.Contacts ?? "بدون مخاطب",
 					AlertTitle = item.AlertTitle,
 					ItemType = DetectionEventItemType.FaceDetection,
 					ItemId = model.FaceItem!.FaceRecognitionId,
@@ -286,6 +280,8 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 				await _detectionEventRepository.AddAsync(plaqueDetectionEvent, default);
 
 				string[] phoneNumbers = item.PhoneNumbers?.Split(',').ToArray() ?? new string[] { };
+				string[] baleChatIds = item.BaleChatIds?.Split(',').ToArray() ?? new string[] { };
+
 				List<AlertNotificationTypes> notificationTypes = item.NotificationTypes?
 					.Split(',')
 					.Select(x => (AlertNotificationTypes)int.Parse(x))
@@ -326,7 +322,8 @@ public class FaceRecognitionRepository : BaseRepository<FaceRecognition>, IFaceR
 
 						await _baleService.SendEventAsync(
 							message,
-							byteArrayImage);
+							byteArrayImage,
+							baleChatIds);
 					}
 					catch { };
 				}

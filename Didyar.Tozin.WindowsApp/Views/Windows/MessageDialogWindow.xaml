@@ -1,0 +1,62 @@
+﻿<Window x:Class="Didyar.Tozin.WindowsApp.Views.Windows.MessageDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        Width="450"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FlowDirection="RightToLeft"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <!-- Width بالا = عرض طراحی؛ در code-behind با مقیاس مانیتور ضرب می‌شود -->
+    <Grid x:Name="ScaleHost">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+
+        <Border Background="{StaticResource BrushSurface}" CornerRadius="12" Margin="18">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity=".3" Color="#0B1220"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- نوار رنگی بالا؛ رنگش بر اساس نوع پیام تعیین می‌شود -->
+                <Border x:Name="AccentBar" Grid.Row="0" CornerRadius="12,12,0,0"/>
+
+                <StackPanel Grid.Row="1" Margin="30,26,30,26">
+                    <Border x:Name="IconBadge" Width="68" Height="68" CornerRadius="14" HorizontalAlignment="Center">
+                        <iconPacks:PackIconMaterial x:Name="Icon" Width="34" Height="34"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock x:Name="TitleText" FontSize="18" FontWeight="Bold" Foreground="{StaticResource BrushInk}"
+                           TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,0"/>
+
+                    <TextBlock x:Name="MessageText" FontSize="12" Foreground="{StaticResource BrushMuted}" LineHeight="22"
+                           TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
+                        <Button x:Name="CancelButton" Style="{StaticResource AppTheme.SecondaryButton}"
+                            MinWidth="120" IsCancel="True" Click="CancelButton_Click"/>
+                        <Button x:Name="ConfirmButton" Style="{StaticResource AppTheme.PrimaryButton}"
+                            IsDefault="True" Margin="10,0,0,0" Click="ConfirmButton_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,120 @@
+﻿using Didyar.Tozin.WindowsApp.Services;
+using Didyar.Tozin.WindowsApp.Services.Implementations;
+using Didyar.Tozin.WindowsApp.Services.Interfaces;
+using Didyar.Tozin.WindowsApp.ViewModels;
+using Didyar.Tozin.WindowsApp.Views.Windows;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Didyar.Tozin.WindowsApp;
+
+public partial class App : Application
+{
+	private readonly IHost _host;
+
+	public App()
+	{
+		SetGlobalFont();
+
+		var builder = Host.CreateApplicationBuilder();
+
+		builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+
+		ConfigureServices(builder.Configuration, builder.Services);
+
+		builder.Logging.ClearProviders();
+
+		_host = builder.Build();
+	}
+
+	private static void ConfigureServices(IConfiguration configuration, IServiceCollection services)
+	{
+		var apiSettings = configuration.GetSection("ApiSettings").Get<ApiSettings>() ?? new ApiSettings();
+		services.AddSingleton(apiSettings);
+
+		services.AddSingleton<AuthSession>();
+		services.AddTransient<AuthTokenHandler>();
+
+		services.AddHttpClient<IApiService, ApiService>(client =>
+		{
+			client.BaseAddress = new Uri(apiSettings.BaseUrl);
+			client.Timeout = TimeSpan.FromSeconds(apiSettings.TimeoutSeconds);
+		}).AddHttpMessageHandler<AuthTokenHandler>();
+
+		// Services
+		services.AddTransient<IAuthService, AuthService>();
+		services.AddSingleton<IWindowService, WindowService>();
+		services.AddTransient<IStationService, StationService>();
+		services.AddTransient<IBasicDataService, BasicDataService>();
+		services.AddTransient<IVehicleTypeService, VehicleTypeService>();
+		services.AddTransient<IScaleService, SerialScaleService>();
+
+		// ViewModels + Windows
+		services.AddTransient<LoginViewModel>();
+		services.AddTransient<LoginWindow>();
+
+		services.AddTransient<MainViewModel>();
+		services.AddTransient<MainWindow>(); // Transient: بعد از Logout باید دوباره ساخته شود
+
+		// پنجره‌های منو (هر ViewModel ← یک Window)
+		var windows = new WindowRegistry();
+		services.AddSingleton(windows);
+		windows.Add<RegisterWeighingViewModel, RegisterWeighingWindow>(services); 
+		windows.Add<AddItemDialogViewModel, AddItemDialogWindow>(services);
+		//windows.Add<CompletedWeighingsViewModel, CompletedWeighingsWindow>(services);
+		//windows.Add<PrintSettingsViewModel, PrintSettingsWindow>(services);
+	}
+
+	protected override async void OnStartup(StartupEventArgs e)
+	{
+		base.OnStartup(e);
+
+		// تا وقتی پنجره‌ها بسته می‌شن (مثلاً هنگام Logout) برنامه خاموش نشه
+		ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+		await _host.StartAsync();
+
+		while (true)
+		{
+			var loginWindow = _host.Services.GetRequiredService<LoginWindow>();
+			MainWindow = loginWindow;
+
+			if (loginWindow.ShowDialog() != true)
+				break; // کاربر بدون ورود پنجره را بست
+
+			var mainWindow = _host.Services.GetRequiredService<MainWindow>();
+			MainWindow = mainWindow;
+
+			if (mainWindow.ShowDialog() != true)
+				break; // کاربر برنامه را بست (نه Logout)
+
+			// DialogResult == true یعنی Logout ← دوباره به پنجره‌ی ورود
+		}
+
+		Shutdown();
+	}
+
+	protected override async void OnExit(ExitEventArgs e)
+	{
+		await _host.StopAsync();
+		_host.Dispose();
+
+		base.OnExit(e);
+	}
+
+	private static void SetGlobalFont()
+	{
+		var font = new FontFamily("Vazirmatn FD");
+
+		var windowStyle = new Style(typeof(Window));
+		windowStyle.Setters.Add(new Setter(Control.FontFamilyProperty, font));
+
+		FrameworkElement.StyleProperty.OverrideMetadata(
+			typeof(Window), new FrameworkPropertyMetadata(windowStyle));
+	}
+}

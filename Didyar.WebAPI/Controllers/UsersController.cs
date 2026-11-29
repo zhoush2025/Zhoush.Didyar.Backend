@@ -97,10 +97,10 @@ public class UsersController : ControllerBase
 			UserId = user.Id,
 		}));
 
-		userPermissions.AddRange(model.Permissions.GroupIds.Select(x => new UserPermission()
+		userPermissions.AddRange(model.Permissions.DepartmentIds.Select(x => new UserPermission()
 		{
 			ItemId = x,
-			ItemType = UserPermissionItemType.Group,
+			ItemType = UserPermissionItemType.Department,
 			UserId = user.Id,
 		}));
 
@@ -262,10 +262,10 @@ public class UsersController : ControllerBase
 			UserId = user.Id,
 		}));
 
-		userPermissions.AddRange(model.Permissions.GroupIds.Select(x => new UserPermission()
+		userPermissions.AddRange(model.Permissions.DepartmentIds.Select(x => new UserPermission()
 		{
 			ItemId = x,
-			ItemType = UserPermissionItemType.Group,
+			ItemType = UserPermissionItemType.Department,
 			UserId = user.Id,
 		}));
 

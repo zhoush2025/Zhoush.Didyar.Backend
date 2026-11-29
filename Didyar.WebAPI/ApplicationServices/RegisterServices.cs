@@ -3,7 +3,9 @@ using Didyar.Application.Repositories.Core;
 using Didyar.Application.Repositories.Data;
 using Didyar.Application.Repositories.Events;
 using Didyar.Application.Repositories.Identitty;
+using Didyar.Application.Repositories.Reports;
 using Didyar.Application.Repositories.System;
+using Didyar.Application.Repositories.Tozin;
 using Didyar.Application.Services.Implementations;
 using Didyar.Application.Services.Interfaces;
 using Didyar.Domain.Entities.Events;
@@ -11,7 +13,9 @@ using Didyar.Infrastructure.Implementations.Core;
 using Didyar.Infrastructure.Implementations.Data;
 using Didyar.Infrastructure.Implementations.Events;
 using Didyar.Infrastructure.Implementations.Identity;
+using Didyar.Infrastructure.Implementations.Reports;
 using Didyar.Infrastructure.Implementations.System;
+using Didyar.Infrastructure.Implementations.Tozin;
 using Didyar.WebAPI.ActionFilters;
 using Didyar.WebAPI.BackgroundServices;
 using Didyar.WebAPI.Hubs;
@@ -57,20 +61,33 @@ public static class RegisterService
 		services.AddScoped<IDepartmentRepository, DepartmentRepository>();
 		services.AddScoped<IDepartmentGateRepository, DepartmentGateRepository>();
 		services.AddScoped<IDepartmentPersonRepository, DepartmentPersonRepository>();
+		services.AddScoped<IDepartmentVehicleRepository, DepartmentVehicleRepository>();
 		services.AddScoped<IShiftRepository, ShiftRepository>();
 		services.AddScoped<IShiftScheduleRepository, ShiftScheduleRepository>();
+		services.AddScoped<IReportRepository, ReportRepository>();
+		services.AddScoped<ICameraLogRepository, CameraLogRepository>();
+		services.AddScoped<ISoftwareRepository, SoftwareRepository>();
+		services.AddScoped<ISmsTemplateRepository, SmsTemplateRepository>();
+		services.AddScoped<IStationRepository, StationRepository>();
+		services.AddScoped<IVehicleTypeRepository, VehicleTypeRepository>();
 
 		services.AddSingleton<IAlertQueue, AlertQueue>();
 		services.AddSingleton<ISmsService, SmsService>();
+		services.AddSingleton<IReportService, ReportService>();
 
 		services.AddScoped<ICurrentUser, CurrentUser>();
 
 		services.AddScoped<ITelegramService, TelegramService>();
-		services.AddScoped<IBaleService, BaleService>();
+		services.AddScoped<ISignalRService, SignalRService>();
+		//services.AddScoped<IBaleService, BaleService>();
+
+		services.AddHttpClient<IBaleService, BaleService>();
 
 
 		services.AddHostedService<AlertBackgroundService>();
+		services.AddHostedService<SoftwareMonitorService>();
 
 		services.AddSingleton<DidyarHub>();
+		services.AddSingleton<EventService>();
 	}
 }

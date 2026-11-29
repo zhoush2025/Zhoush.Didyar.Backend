@@ -21,12 +21,14 @@ public class DepartmentController : ControllerBase
 	private readonly IDepartmentRepository _departmentRepository;
 	private readonly IDepartmentGateRepository _departmentGateRepository;
 	private readonly IDepartmentPersonRepository _departmentPersonRepository;
+	private readonly IDepartmentVehicleRepository _departmentVehicleRepository;
 
-	public DepartmentController(IDepartmentRepository departmentRepository, IDepartmentGateRepository departmentGateRepository, IDepartmentPersonRepository departmentPersonRepository)
+	public DepartmentController(IDepartmentRepository departmentRepository, IDepartmentGateRepository departmentGateRepository, IDepartmentPersonRepository departmentPersonRepository, IDepartmentVehicleRepository departmentVehicleRepository)
 	{
 		_departmentRepository = departmentRepository;
 		_departmentGateRepository = departmentGateRepository;
 		_departmentPersonRepository = departmentPersonRepository;
+		_departmentVehicleRepository = departmentVehicleRepository;
 	}
 
 	[HttpPost("[action]")]
@@ -48,7 +50,7 @@ public class DepartmentController : ControllerBase
 	}
 
 	[HttpPost("[action]")]
-	public async Task<List<ItemListDto>> GetItemList()
+	public async Task<List<DepartmentItemListDto>> GetItemList()
 	{
 		Guid companyId = HttpContext.GetCompanyId();
 
@@ -75,6 +77,10 @@ public class DepartmentController : ControllerBase
 			Persons = model.PersonIds.Select(x => new DepartmentPerson()
 			{
 				PersonId = x,
+			}).ToList(),
+			Vehicles = model.VehicleIds.Select(x => new DepartmentVehicle()
+			{
+				VehicleId = x,
 			}).ToList(),
 		};
 
@@ -110,6 +116,12 @@ public class DepartmentController : ControllerBase
 			PersonId = x,
 		}).ToList();
 
+		await _departmentVehicleRepository.Entities.Where(x => x.DepartmentId == model.DepartmentId).ExecuteDeleteAsync();
+		department.Vehicles = model.VehicleIds.Select(x => new DepartmentVehicle()
+		{
+			VehicleId = x,
+		}).ToList();
+
 		await _departmentRepository.UpdateAsync(department, CancellationToken.None, clearChangeTracker: false);
 
 		return department.DepartmentId;
@@ -124,6 +136,7 @@ public class DepartmentController : ControllerBase
 
 		await _departmentGateRepository.Entities.Where(x => x.DepartmentId == id).ExecuteDeleteAsync();
 		await _departmentPersonRepository.Entities.Where(x => x.DepartmentId == id).ExecuteDeleteAsync();
+		await _departmentVehicleRepository.Entities.Where(x => x.DepartmentId == id).ExecuteDeleteAsync();
 		await _departmentRepository.DeleteAsync(Department, CancellationToken.None);
 
 		return true;

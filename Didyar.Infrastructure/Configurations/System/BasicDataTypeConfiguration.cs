@@ -20,5 +20,15 @@ public class BasicDataTypeConfiguration : IEntityTypeConfiguration<BasicDataType
 				Title = "نوع خودرو"
 			}
 		});
+
+		builder.HasData(new List<BasicDataType>()
+		{
+			new BasicDataType()
+			{
+				BasicDataTypeId = Guid.Parse("21248e9d-bbe8-4bde-9306-6806784cef15"),
+				Code = "CargoType",
+				Title = "نوع بار"
+			}
+		});
 	}
 }

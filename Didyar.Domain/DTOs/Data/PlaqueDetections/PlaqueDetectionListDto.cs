@@ -40,5 +40,7 @@ public class PlaqueDetectionListDto
 
 	public string? DriverName { get; set; }
 
+	public bool IsDeleted { get; set; }
+
 	public int TotalCount { get; set; }
 }

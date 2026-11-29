@@ -2,11 +2,13 @@
 using Didyar.Application.Constants;
 using Didyar.Application.ExtensionMethods;
 using Didyar.Application.Repositories.Data;
+using Didyar.Application.Services.Implementations;
 using Didyar.Application.Services.Interfaces;
 using Didyar.Application.Utils;
 using Didyar.Domain.DTOs.Data.FaceRecognitions;
 using Didyar.Domain.DTOs.Data.PlaqueDetections;
 using Didyar.Domain.DTOs.Events.Alerts;
+using Didyar.Domain.DTOs.Reports.Attendances;
 using Didyar.Domain.DTOs.Reports.FaceRecognition;
 using Didyar.Domain.DTOs.Shared;
 using Didyar.Domain.Entities.Data;
@@ -15,6 +17,7 @@ using Didyar.WebAPI.Attributes;
 using Didyar.WebAPI.Hubs;
 using Didyar.WebAPI.Utils;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 
 namespace Didyar.WebAPI.Controllers;
@@ -27,13 +30,15 @@ public class FaceRecognitionController : ControllerBase
 	private readonly IAlertQueue _alertQueue;
 	private readonly IWebHostEnvironment _env;
 	private readonly DidyarHub _didyarHub;
+	private readonly IReportService _reportService;
 
-	public FaceRecognitionController(IFaceRecognitionRepository faceRecognitionRepository, IWebHostEnvironment env, IAlertQueue alertQueue, DidyarHub didyarHub)
+	public FaceRecognitionController(IFaceRecognitionRepository faceRecognitionRepository, IWebHostEnvironment env, IAlertQueue alertQueue, DidyarHub didyarHub, IReportService reportService)
 	{
 		_faceRecognitionRepository = faceRecognitionRepository;
 		_env = env;
 		_alertQueue = alertQueue;
 		_didyarHub = didyarHub;
+		_reportService = reportService;
 	}
 
 	[HttpPost("[action]")]
@@ -106,7 +111,7 @@ public class FaceRecognitionController : ControllerBase
 
 		result.Data = mappedData;
 
-		
+
 
 		var fileBytes = await new ExcelGenerator().ExportPersonnelMovementsToExcelAsync(model, result);
 		var fileName = $"PersonnelMovements_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
@@ -124,13 +129,16 @@ public class FaceRecognitionController : ControllerBase
 
 		foreach (var item in model)
 		{
-			//var isDuplicate = await _faceRecognitionRepository.CheckDuplicate(item.CameraId, item.DateTime);
+			if (item.PersonId != null && item.SimilarityConfidence > 30)
+			{
+				var isDuplicate = await _faceRecognitionRepository.CheckDuplicate(item.CameraId, item.DateTime, item.PersonId, item.SimilarityConfidence);
 
-			//if (isDuplicate)
-			//{
-			//	suceessSqliteIds.Add(item.SqliteId);
-			//	continue;
-			//}
+				if (isDuplicate)
+				{
+					suceessSqliteIds.Add(item.SqliteId);
+					continue;
+				}
+			}
 
 			try
 			{
@@ -179,7 +187,7 @@ public class FaceRecognitionController : ControllerBase
 						PersonId = item.PersonId,
 						SimilarityConfidence = item.SimilarityConfidence
 					},
-					 Image = item.Image
+					Image = item.Image
 				});
 
 				var signalrData = new FaceRecognitionSignalrDto()
@@ -201,6 +209,31 @@ public class FaceRecognitionController : ControllerBase
 		return suceessSqliteIds;
 	}
 
+	[HttpDelete("[action]/{id}")]
+	public async ValueTask<bool> Delete(Guid id)
+	{
+		var faceRecognition = await _faceRecognitionRepository.GetByIdAsync(CancellationToken.None, id);
+		if (faceRecognition == null)
+			throw new AppException(ResponseStatusCode.NotFound.ToDisplayName(), ResponseStatusCode.NotFound.ToValue());
+
+		await _faceRecognitionRepository.DeleteAsync(faceRecognition, CancellationToken.None);
+
+		return true;
+	}
+
+	[HttpPost("[action]/{id}")]
+	public async ValueTask<bool> Restore(Guid id)
+	{
+		var faceRecognition = await _faceRecognitionRepository.Entities.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.FaceRecognitionId == id);
+		if (faceRecognition == null)
+			throw new AppException(ResponseStatusCode.NotFound.ToDisplayName(), ResponseStatusCode.NotFound.ToValue());
+
+		faceRecognition.IsDeleted = false;
+		await _faceRecognitionRepository.UpdateAsync(faceRecognition, default);
+
+		return true;
+	}
+
 	[HttpPost("[action]")]
 	public async ValueTask<bool> SetUnknownPerson(SetUnknownPersonDto model)
 	{
@@ -218,7 +251,7 @@ public class FaceRecognitionController : ControllerBase
 		return true;
 	}
 
-
+	#region Private Methods
 	private List<GetPersonnelMovementResponseDto> TransformToResponseDto(List<PersonnelMovementDto> dbResults)
 	{
 		var result = dbResults
@@ -227,27 +260,39 @@ public class FaceRecognitionController : ControllerBase
 			{
 				PersonId = personGroup.Key.PersonId,
 				PersonName = personGroup.Key.PersonName,
+
 				Gates = personGroup
 					.GroupBy(x => new { x.GateId, x.GateName })
 					.Select(gateGroup => new GateMovementDto
 					{
 						GateId = gateGroup.Key.GateId,
 						GateName = gateGroup.Key.GateName,
+
 						Days = gateGroup
 							.GroupBy(x => x.EventDate)
-							.Select(dayGroup => new DayMovementDto
+							.Select(dayGroup =>
 							{
-								Day = dayGroup.Key,
-								Movements = dayGroup
-									.Where(x => !string.IsNullOrEmpty(x.PersianEnterTime))
-									.Select(movement => new MovementDto
-									{
-										EnterTime = movement.PersianEnterTime,
-										ExitTime = movement.PersianExitTime
-									})
-									.ToList(),
-								TotalPresence = CalculateTotalPresence(dayGroup.ToList()).ToPersianDuration(),
-								TotalPresenceInMinutes = CalculateTotalPresence(dayGroup.ToList())
+								var totalMinutes = dayGroup
+									.Select(x => x.TotalAttendanceMinutes)
+									.FirstOrDefault();
+
+								return new DayMovementDto
+								{
+									Day = dayGroup.Key,
+
+									Movements = dayGroup
+										.Where(x => !string.IsNullOrEmpty(x.PersianEnterTime))
+										.Select(movement => new MovementDto
+										{
+											EnterTime = movement.PersianEnterTime,
+											ExitTime = movement.PersianExitTime
+										})
+										.ToList(),
+
+									TotalPresence = totalMinutes.ToPersianDuration(),
+
+									TotalPresenceInMinutes = totalMinutes
+								};
 							})
 							.ToList()
 					})
@@ -257,21 +302,5 @@ public class FaceRecognitionController : ControllerBase
 
 		return result;
 	}
-
-	private int CalculateTotalPresence(List<PersonnelMovementDto> dayMovements)
-	{
-		int totalMinutes = 0;
-
-		foreach (var movement in dayMovements)
-		{
-			if (movement.EnterTime != null && movement.ExitTime.HasValue)
-			{
-				var exitTime = movement.ExitTime.Value;
-				var duration = exitTime - movement.EnterTime;
-				totalMinutes += (int)(duration?.TotalMinutes ?? 0);
-			}
-		}
-
-		return totalMinutes;
-	}
+	#endregion
 }

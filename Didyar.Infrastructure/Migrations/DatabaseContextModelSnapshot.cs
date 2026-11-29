@@ -305,6 +305,49 @@ namespace Didyar.Infrastructure.Migrations
                     b.ToTable("ProvincePlaqueCode", "Core");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.Core.Software", b =>
+                {
+                    b.Property<Guid>("SoftwareId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOfflineAlertSent")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastPingDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("PingInterval")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("SoftwareId");
+
+                    b.ToTable("Software", "Core");
+                });
+
             modelBuilder.Entity("Didyar.Domain.Entities.Core.Vehicle", b =>
                 {
                     b.Property<Guid>("VehicleId")
@@ -357,10 +400,48 @@ namespace Didyar.Infrastructure.Migrations
                     b.ToTable("Vehicle", "Core");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.Data.CameraLog", b =>
+                {
+                    b.Property<Guid>("CameraLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CameraId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("CameraLogId");
+
+                    b.HasIndex("CameraId");
+
+                    b.ToTable("CameraLog", "Data");
+                });
+
             modelBuilder.Entity("Didyar.Domain.Entities.Data.DetectionEvent", b =>
                 {
                     b.Property<Guid>("DetectionEventId")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AlertId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AlertTitle")
@@ -413,12 +494,21 @@ namespace Didyar.Infrastructure.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime");
 
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
                     b.Property<int>("DirectionType")
                         .HasColumnType("int");
 
                     b.Property<string>("ImageAddress")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<Guid?>("PersonId")
                         .HasColumnType("uniqueidentifier");
@@ -431,6 +521,9 @@ namespace Didyar.Infrastructure.Migrations
 
                     b.Property<string>("Thumbnail")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
 
                     b.HasKey("FaceRecognitionId");
 
@@ -453,12 +546,21 @@ namespace Didyar.Infrastructure.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime");
 
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
                     b.Property<int>("DirectionType")
                         .HasColumnType("int");
 
                     b.Property<string>("ImageAddress")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("P1")
                         .HasColumnType("nvarchar(max)");
@@ -484,6 +586,9 @@ namespace Didyar.Infrastructure.Migrations
 
                     b.Property<string>("Thumbnail")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
 
                     b.Property<float?>("VehicleConfidence")
                         .HasColumnType("real");
@@ -524,6 +629,9 @@ namespace Didyar.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("SmsTemplateId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Title")
                         .HasColumnType("nvarchar(max)");
 
@@ -531,6 +639,8 @@ namespace Didyar.Infrastructure.Migrations
                         .HasColumnType("datetime");
 
                     b.HasKey("AlertId");
+
+                    b.HasIndex("SmsTemplateId");
 
                     b.ToTable("Alert", "Event");
                 });
@@ -547,8 +657,8 @@ namespace Didyar.Infrastructure.Migrations
                     b.Property<int>("AlertType")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("ItemId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("ItemId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ItemType")
                         .HasColumnType("int");
@@ -615,8 +725,11 @@ namespace Didyar.Infrastructure.Migrations
                     b.Property<Guid>("AlertId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("PersonId")
+                    b.Property<Guid?>("PersonId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("RecipientType")
+                        .HasColumnType("int");
 
                     b.HasKey("AlertPersonId");
 
@@ -755,6 +868,9 @@ namespace Didyar.Infrastructure.Migrations
                     b.Property<Guid>("PersonId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BaleChatId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("uniqueidentifier");
@@ -918,6 +1034,16 @@ namespace Didyar.Infrastructure.Migrations
                     b.HasKey("SettingId");
 
                     b.ToTable("Setting", "Identity");
+
+                    b.HasData(
+                        new
+                        {
+                            SettingId = new Guid("7c3172f9-a8fa-4936-a780-ba6b2d3da62b"),
+                            InsertDateTime = new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false,
+                            Key = "MaxImageUploadSizeInKB",
+                            Value = "200"
+                        });
                 });
 
             modelBuilder.Entity("Didyar.Domain.Entities.Identity.User", b =>
@@ -1562,6 +1688,13 @@ namespace Didyar.Infrastructure.Migrations
                             Code = "VehicleType",
                             IsDeleted = false,
                             Title = "نوع خودرو"
+                        },
+                        new
+                        {
+                            BasicDataTypeId = new Guid("21248e9d-bbe8-4bde-9306-6806784cef15"),
+                            Code = "CargoType",
+                            IsDeleted = false,
+                            Title = "نوع بار"
                         });
                 });
 
@@ -1653,6 +1786,27 @@ namespace Didyar.Infrastructure.Migrations
                     b.HasIndex("PersonId");
 
                     b.ToTable("DepartmentPerson", "System");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.DepartmentVehicle", b =>
+                {
+                    b.Property<Guid>("DepartmentVehicleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("DepartmentVehicleId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("DepartmentVehicle", "System");
                 });
 
             modelBuilder.Entity("Didyar.Domain.Entities.System.Group", b =>
@@ -1780,6 +1934,232 @@ namespace Didyar.Infrastructure.Migrations
                     b.HasIndex("ShiftId");
 
                     b.ToTable("ShiftSchedule", "System");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.SmsSystemVariable", b =>
+                {
+                    b.Property<Guid>("SmsSystemVariableId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("VariableName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("SmsSystemVariableId");
+
+                    b.HasIndex("VariableName")
+                        .IsUnique();
+
+                    b.ToTable("SmsSystemVariable", "System");
+
+                    b.HasData(
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000001"),
+                            Description = "شماره پلاک شناسایی شده",
+                            DisplayName = "پلاک خودرو",
+                            VariableName = "PLAQUE"
+                        },
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000002"),
+                            Description = "تاریخ وقوع رویداد",
+                            DisplayName = "تاریخ رویداد",
+                            VariableName = "DATE"
+                        },
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000003"),
+                            Description = "زمان وقوع رویداد",
+                            DisplayName = "ساعت رویداد",
+                            VariableName = "TIME"
+                        },
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000004"),
+                            Description = "نام دوربین ثبت کننده رویداد",
+                            DisplayName = "نام دوربین",
+                            VariableName = "CAMERA"
+                        },
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000005"),
+                            Description = "نام درب یا ورودی",
+                            DisplayName = "نام درب",
+                            VariableName = "GATE"
+                        },
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000006"),
+                            Description = "نام فرد شناسایی شده",
+                            DisplayName = "نام شخص",
+                            VariableName = "PERSON"
+                        },
+                        new
+                        {
+                            SmsSystemVariableId = new Guid("a1000000-0000-0000-0000-000000000007"),
+                            Description = "نام شرکت مربوطه",
+                            DisplayName = "نام شرکت",
+                            VariableName = "COMPANY"
+                        });
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.SmsTemplate", b =>
+                {
+                    b.Property<Guid>("SmsTemplateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MessageBody")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("TemplateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Website")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("SmsTemplateId");
+
+                    b.ToTable("SmsTemplate", "System");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.SmsTemplateParameter", b =>
+                {
+                    b.Property<Guid>("SmsTemplateParameterId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SmsSystemVariableId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SmsTemplateId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("SmsTemplateParameterId");
+
+                    b.HasIndex("SmsSystemVariableId");
+
+                    b.HasIndex("SmsTemplateId", "SmsSystemVariableId")
+                        .IsUnique();
+
+                    b.ToTable("SmsTemplateParameter", "System");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.Tozin.Station", b =>
+                {
+                    b.Property<Guid>("StationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("BaudRate")
+                        .HasColumnType("int");
+
+                    b.Property<string>("COM")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CameraRTSP")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DataBits")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("StationId");
+
+                    b.ToTable("Station", "Tozin");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.Tozin.VehicleType", b =>
+                {
+                    b.Property<Guid>("VehicleTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float?>("TozinPrice")
+                        .HasColumnType("real");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("VehicleTypeId");
+
+                    b.ToTable("VehicleType", "Tozin");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1954,6 +2334,17 @@ namespace Didyar.Infrastructure.Migrations
                     b.Navigation("VehicleType");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.Data.CameraLog", b =>
+                {
+                    b.HasOne("Didyar.Domain.Entities.Core.Camera", "Camera")
+                        .WithMany()
+                        .HasForeignKey("CameraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Camera");
+                });
+
             modelBuilder.Entity("Didyar.Domain.Entities.Data.FaceRecognition", b =>
                 {
                     b.HasOne("Didyar.Domain.Entities.Core.Camera", "Camera")
@@ -1981,6 +2372,16 @@ namespace Didyar.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Camera");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.Events.Alert", b =>
+                {
+                    b.HasOne("Didyar.Domain.Entities.System.SmsTemplate", "SmsTemplate")
+                        .WithMany("Alerts")
+                        .HasForeignKey("SmsTemplateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("SmsTemplate");
                 });
 
             modelBuilder.Entity("Didyar.Domain.Entities.Events.AlertDetail", b =>
@@ -2035,8 +2436,7 @@ namespace Didyar.Infrastructure.Migrations
                     b.HasOne("Didyar.Domain.Entities.Identity.Person", "Person")
                         .WithMany()
                         .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Alert");
 
@@ -2200,6 +2600,25 @@ namespace Didyar.Infrastructure.Migrations
                     b.Navigation("Person");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.System.DepartmentVehicle", b =>
+                {
+                    b.HasOne("Didyar.Domain.Entities.System.Department", "Department")
+                        .WithMany("Vehicles")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Didyar.Domain.Entities.Core.Vehicle", "Vehicle")
+                        .WithMany("Departments")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("Didyar.Domain.Entities.System.Group", b =>
                 {
                     b.HasOne("Didyar.Domain.Entities.Identity.Person", "Manager")
@@ -2226,10 +2645,29 @@ namespace Didyar.Infrastructure.Migrations
                     b.HasOne("Didyar.Domain.Entities.System.Shift", "Shift")
                         .WithMany("Schedules")
                         .HasForeignKey("ShiftId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.SmsTemplateParameter", b =>
+                {
+                    b.HasOne("Didyar.Domain.Entities.System.SmsSystemVariable", "SmsSystemVariable")
+                        .WithMany("Templates")
+                        .HasForeignKey("SmsSystemVariableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Didyar.Domain.Entities.System.SmsTemplate", "SmsTemplate")
+                        .WithMany("Parameters")
+                        .HasForeignKey("SmsTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SmsSystemVariable");
+
+                    b.Navigation("SmsTemplate");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -2293,6 +2731,11 @@ namespace Didyar.Infrastructure.Migrations
                     b.Navigation("ProvincePlaqueCodes");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.Core.Vehicle", b =>
+                {
+                    b.Navigation("Departments");
+                });
+
             modelBuilder.Entity("Didyar.Domain.Entities.Events.Alert", b =>
                 {
                     b.Navigation("Details");
@@ -2338,6 +2781,8 @@ namespace Didyar.Infrastructure.Migrations
                     b.Navigation("Gates");
 
                     b.Navigation("Persons");
+
+                    b.Navigation("Vehicles");
                 });
 
             modelBuilder.Entity("Didyar.Domain.Entities.System.Group", b =>
@@ -2348,6 +2793,18 @@ namespace Didyar.Infrastructure.Migrations
             modelBuilder.Entity("Didyar.Domain.Entities.System.Shift", b =>
                 {
                     b.Navigation("Schedules");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.SmsSystemVariable", b =>
+                {
+                    b.Navigation("Templates");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.System.SmsTemplate", b =>
+                {
+                    b.Navigation("Alerts");
+
+                    b.Navigation("Parameters");
                 });
 #pragma warning restore 612, 618
         }

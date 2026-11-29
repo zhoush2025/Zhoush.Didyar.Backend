@@ -2,6 +2,7 @@
 using Didyar.Application.ExtensionMethods;
 using Didyar.Application.Repositories.Identitty;
 using Didyar.Application.Repositories.System;
+using Didyar.Application.Utils;
 using Didyar.Domain.DTOs.Identity.Persons;
 using Didyar.Domain.DTOs.Identity.Users;
 using Didyar.Domain.DTOs.Shared;
@@ -9,6 +10,7 @@ using Didyar.Domain.Entities.Identity;
 using Didyar.Domain.Entities.System;
 using Didyar.Domain.Enums;
 using Didyar.WebAPI.Attributes;
+using Didyar.WebAPI.Services;
 using Didyar.WebAPI.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -25,12 +27,14 @@ public class PersonController : ControllerBase
 	private readonly IPersonRepository _personRepository;
 	private readonly IPersonPhotoRepository _personPhotoRepository;
 	private readonly IDepartmentPersonRepository _departmentPersonRepository;
+	private readonly EventService _eventService;
 
-	public PersonController(IPersonRepository personRepository, IPersonPhotoRepository personPhotoRepository, IDepartmentPersonRepository departmentPersonRepository)
+	public PersonController(IPersonRepository personRepository, IPersonPhotoRepository personPhotoRepository, IDepartmentPersonRepository departmentPersonRepository, EventService eventService)
 	{
 		_personRepository = personRepository;
 		_personPhotoRepository = personPhotoRepository;
 		_departmentPersonRepository = departmentPersonRepository;
+		_eventService = eventService;
 	}
 
 	[HttpPost("[action]")]
@@ -73,6 +77,16 @@ public class PersonController : ControllerBase
 		return result;
 	}
 
+	[HttpGet("[action]")]
+	[AllowAnonymous]
+	public async Task<PersonDto> GetPersonById(Guid personId)
+	{
+		var companyId = HttpContext.GetCompanyId();
+
+		var result = await _personRepository.GetPersonById(personId);
+		return result;
+	}
+
 	[HttpPost("[action]")]
 	public async ValueTask<Guid> Create([FromBody] InsertPersonDto model)
 	{
@@ -97,7 +111,7 @@ public class PersonController : ControllerBase
 			PersonPhoto personPhoto = new PersonPhoto()
 			{
 				PersonId = person.PersonId,
-				Photo = photo
+				Photo = ImageCompressor.CompressBase64(photo)
 			};
 
 			personPhotos.Add(personPhoto);
@@ -111,6 +125,12 @@ public class PersonController : ControllerBase
 			DepartmentId = x
 		}).ToList();
 		await _departmentPersonRepository.AddRangeAsync(departmentPersons, default);
+
+		await _eventService.PublishAsync(new EventDto()
+		{
+			Key = EventKeys.PersonAdd,
+			Data = person.PersonId
+		});
 
 		return person.PersonId;
 	}
@@ -145,7 +165,7 @@ public class PersonController : ControllerBase
 			PersonPhoto personPhoto = new PersonPhoto()
 			{
 				PersonId = person.PersonId,
-				Photo = photo
+				Photo = ImageCompressor.CompressBase64(photo)
 			};
 
 			personPhotos.Add(personPhoto);
@@ -161,6 +181,12 @@ public class PersonController : ControllerBase
 		}).ToList();
 		await _departmentPersonRepository.AddRangeAsync(departmentPersons, default);
 
+		await _eventService.PublishAsync(new EventDto()
+		{
+			Key = EventKeys.PersonUpdate,
+			Data = person.PersonId
+		});
+
 		return person.PersonId;
 	}
 
@@ -172,6 +198,12 @@ public class PersonController : ControllerBase
 			throw new AppException(ResponseStatusCode.NotFound.ToDisplayName(), ResponseStatusCode.NotFound.ToValue());
 
 		await _personRepository.DeleteAsync(person, CancellationToken.None);
+
+		await _eventService.PublishAsync(new EventDto()
+		{
+			Key = EventKeys.PersonDelete,
+			Data = person.PersonId
+		});
 
 		return true;
 	}

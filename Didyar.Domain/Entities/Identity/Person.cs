@@ -24,6 +24,8 @@ public class Person : BaseEntity
 
 	public string? PushToken { get; set; }
 
+	public string? BaleChatId { get; set; }
+
 	public virtual List<PersonPhoto> Photos { get; set; }
 
 	public virtual User? User { get; set; }

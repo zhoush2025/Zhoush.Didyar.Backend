@@ -11,7 +11,7 @@ public class AlertDetail
 
 	public AlertItemType ItemType { get; set; }
 
-	public Guid? ItemId { get; set; }
+	public string? ItemId { get; set; }
 
 	public AlertType AlertType { get; set; }
 

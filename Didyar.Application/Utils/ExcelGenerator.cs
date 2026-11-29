@@ -2,6 +2,7 @@
 using ClosedXML.Excel;
 using Didyar.Application.ExtensionMethods;
 using Didyar.Domain.DTOs.Reports.FaceRecognition;
+using Didyar.Domain.DTOs.Reports.PlaqueDetection;
 using Didyar.Domain.DTOs.Shared;
 using DocumentFormat.OpenXml.Spreadsheet;
 using System.Text;
@@ -17,14 +18,11 @@ public class ExcelGenerator
 		{
 			Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-			// 📊 Sheet 1: Pivot Table Summary
 			CreatePivotSummarySheet(workbook, result.Data);
 
-			// 📈 Sheet 2: Detailed Data
 			CreateDetailedDataSheet(workbook, result.Data);
 
-			// 🎯 Sheet 3: Statistics and Charts Data
-			CreateStatisticsSheet(workbook, result.Data, request);
+			//CreateStatisticsSheet(workbook, result.Data, request);
 
 			using (var stream = new MemoryStream())
 			{
@@ -32,6 +30,25 @@ public class ExcelGenerator
 				return stream.ToArray();
 			}
 		}
+	}
+
+	public async Task<byte[]> ExportPlaqueMovementsToExcelAsync(
+	GetPlaqueMovementRequestDto request,
+	PaginationResponseDto<GetPlaqueMovementResponseDto> result)
+	{
+		using var workbook = new XLWorkbook();
+
+		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+		CreatePlaqueSummarySheet(workbook, result.Data);
+		CreatePlaqueDetailedDataSheet(workbook, result.Data);
+		//CreatePlaqueStatisticsSheet(workbook, result.Data, request);
+
+		using var stream = new MemoryStream();
+
+		workbook.SaveAs(stream);
+
+		return stream.ToArray();
 	}
 
 	private void CreatePivotSummarySheet(XLWorkbook workbook, List<GetPersonnelMovementResponseDto> data)
@@ -437,6 +454,312 @@ public class ExcelGenerator
 		worksheet.Columns().AdjustToContents();
 	}
 
+	private void CreatePlaqueSummarySheet(XLWorkbook workbook, List<GetPlaqueMovementResponseDto> data)
+	{
+		var worksheet = workbook.Worksheets.Add("خلاصه تردد پلاک‌ها");
+		worksheet.RightToLeft = true;
+
+		worksheet.Cell("A1").Value = "گزارش تجمیعی تردد پلاک‌ها";
+		worksheet.Range("A1:H1").Merge();
+
+		var title = worksheet.Cell("A1");
+		title.Style.Font.Bold = true;
+		title.Style.Font.FontSize = 16;
+		title.Style.Font.FontColor = XLColor.DarkBlue;
+		title.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+		worksheet.Row(1).Height = 30;
+
+		var headers = new[]
+		{
+			"ردیف",
+			"شماره پلاک",
+			"نام راننده",
+			"نام گیت",
+			"تاریخ",
+			"تعداد تردد",
+			"مدت حضور",
+			"وضعیت"
+		};
+
+		for (int i = 0; i < headers.Length; i++)
+		{
+			var cell = worksheet.Cell(3, i + 1);
+			cell.Value = headers[i];
+
+			cell.Style.Font.Bold = true;
+			cell.Style.Font.FontColor = XLColor.White;
+			cell.Style.Fill.BackgroundColor = XLColor.FromArgb(79, 129, 189);
+			cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+			cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+		}
+
+		int row = 4;
+		int counter = 1;
+
+		foreach (var plaque in data)
+		{
+			foreach (var gate in plaque.Gates)
+			{
+				foreach (var day in gate.Days)
+				{
+					var middleLetter = MapPlateLetter(Convert.ToString(plaque.P2));
+
+					worksheet.Cell(row, 1).Value = counter++;
+					worksheet.Cell(row, 2).Value = $"{plaque.P1} {middleLetter} {plaque.P3} ایران {plaque.P4}";
+					worksheet.Cell(row, 3).Value = plaque.PersonName ?? "---";
+					worksheet.Cell(row, 4).Value = gate.GateName;
+					worksheet.Cell(row, 5).Value = day.Day;
+					worksheet.Cell(row, 6).Value = day.Movements.Count;
+					worksheet.Cell(row, 7).Value = FormatDuration(day.TotalPresenceInMinutes);
+
+					var statusCell = worksheet.Cell(row, 8);
+					statusCell.Value = GetPresenceStatus(day.TotalPresenceInMinutes);
+					statusCell.Style.Font.FontColor =
+						GetStatusColor(day.TotalPresenceInMinutes);
+
+					for (int col = 1; col <= 8; col++)
+					{
+						var cell = worksheet.Cell(row, col);
+
+						cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+						cell.Style.Alignment.Horizontal =
+							XLAlignmentHorizontalValues.Center;
+
+						if (row % 2 == 0)
+							cell.Style.Fill.BackgroundColor =
+								XLColor.FromArgb(242, 242, 242);
+					}
+
+					worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+					worksheet.Cell(row, 2).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+					worksheet.Cell(row, 2).Style.Alignment.ReadingOrder = XLAlignmentReadingOrderValues.RightToLeft;
+					worksheet.Cell(row, 2).Style.Fill.BackgroundColor = GetPlateBackgroundColor(plaque.P2);
+					worksheet.Cell(row, 2).Style.Font.FontColor = GetPlateTextColor(plaque.P2);
+
+					worksheet.Cell(row, 7).Style.Alignment.ReadingOrder = XLAlignmentReadingOrderValues.RightToLeft;
+
+					row++;
+				}
+			}
+		}
+
+		worksheet.Column(1).Width = 8;
+		worksheet.Column(2).Width = 20;
+		worksheet.Column(3).Width = 12;
+		worksheet.Column(4).Width = 12;
+		worksheet.Column(5).Width = 12;
+		worksheet.Column(6).Width = 12;
+		worksheet.Column(7).Width = 22;
+		worksheet.Column(8).Width = 20;
+		//worksheet.Column(9).Width = 15;
+		//worksheet.Column(10).Width = 13;
+		//worksheet.Column(11).Width = 20;
+		//worksheet.Column(12).Width = 20;
+		//worksheet.Column(13).Width = 15;
+
+		worksheet.SheetView.FreezeRows(3);
+	}
+
+	private void CreatePlaqueDetailedDataSheet(XLWorkbook workbook, List<GetPlaqueMovementResponseDto> data)
+	{
+		var worksheet = workbook.Worksheets.Add("جزئیات تردد پلاک‌ها");
+		worksheet.RightToLeft = true;
+
+		worksheet.Cell("A1").Value = "جزئیات تردد پلاک‌ها";
+		worksheet.Range("A1:M1").Merge();
+
+		worksheet.Cell("A1").Style.Font.Bold = true;
+		worksheet.Cell("A1").Style.Font.FontSize = 16;
+		worksheet.Cell("A1").Style.Font.FontColor = XLColor.DarkBlue;
+		worksheet.Cell("A1").Style.Alignment.Horizontal =
+			XLAlignmentHorizontalValues.Center;
+
+		var headers = new[]
+			{
+			"ردیف",
+			"شماره پلاک",
+			"بخش اول",
+			"بخش دوم",
+			"بخش سوم",
+			"بخش چهارم",
+			"نام راننده",
+			"نام گیت",
+			"تاریخ",
+			"ساعت ورود",
+			"ساعت خروج",
+			"مدت تردد",
+			"وضعیت"
+			};
+
+		for (int i = 0; i < headers.Length; i++)
+		{
+			var cell = worksheet.Cell(3, i + 1);
+			cell.Value = headers[i];
+
+			cell.Style.Font.Bold = true;
+			cell.Style.Font.FontColor = XLColor.White;
+			cell.Style.Fill.BackgroundColor = XLColor.FromArgb(59, 89, 152);
+			cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+			cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+		}
+
+		int row = 4;
+		int counter = 1;
+
+		foreach (var plaque in data)
+		{
+			foreach (var gate in plaque.Gates)
+			{
+				foreach (var day in gate.Days)
+				{
+					foreach (var movement in day.Movements)
+					{
+						var duration = CalculateMovementDuration(movement);
+
+						var middleLetter = MapPlateLetter(Convert.ToString(plaque.P2));
+
+						worksheet.Cell(row, 1).Value = counter++;
+						worksheet.Cell(row, 2).Value = $"{plaque.P1} {middleLetter} {plaque.P3} ایران {plaque.P4}";
+						worksheet.Cell(row, 3).Value = Convert.ToString(plaque.P1);
+						worksheet.Cell(row, 4).Value = Convert.ToString(middleLetter);
+						worksheet.Cell(row, 5).Value = Convert.ToString(plaque.P3);
+						worksheet.Cell(row, 6).Value = Convert.ToString(plaque.P4);
+						worksheet.Cell(row, 7).Value = plaque.PersonName ?? "---";
+						worksheet.Cell(row, 8).Value = gate.GateName;
+						worksheet.Cell(row, 9).Value = day.Day;
+						worksheet.Cell(row, 10).Value = movement.EnterTime;
+						worksheet.Cell(row, 11).Value = movement.ExitTime ?? "---";
+						worksheet.Cell(row, 12).Value = FormatDuration(Convert.ToInt32(duration.TotalMinutes));
+						worksheet.Cell(row, 13).Value =
+							movement.ExitTime == null ? "ناتمام" : "کامل";
+
+						for (int col = 1; col <= 13; col++)
+						{
+							var cell = worksheet.Cell(row, col);
+
+							cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+							cell.Style.Alignment.Horizontal =
+								XLAlignmentHorizontalValues.Center;
+
+							if (row % 2 == 0)
+								cell.Style.Fill.BackgroundColor =
+									XLColor.FromArgb(242, 242, 242);
+						}
+
+						worksheet.Cell(row, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+						worksheet.Cell(row, 2).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+						worksheet.Cell(row, 2).Style.Alignment.ReadingOrder = XLAlignmentReadingOrderValues.RightToLeft;
+						worksheet.Cell(row, 2).Style.Alignment.ReadingOrder = XLAlignmentReadingOrderValues.RightToLeft;
+						worksheet.Cell(row, 2).Style.Fill.BackgroundColor = GetPlateBackgroundColor(plaque.P2);
+						worksheet.Cell(row, 2).Style.Font.FontColor = GetPlateTextColor(plaque.P2);
+
+						worksheet.Cell(row, 12).Style.Alignment.ReadingOrder = XLAlignmentReadingOrderValues.RightToLeft;
+
+
+						worksheet.Cell(row, 3).Style.Fill.BackgroundColor = GetPlateBackgroundColor(plaque.P2);
+						worksheet.Cell(row, 4).Style.Fill.BackgroundColor = GetPlateBackgroundColor(plaque.P2);
+						worksheet.Cell(row, 5).Style.Fill.BackgroundColor = GetPlateBackgroundColor(plaque.P2);
+						worksheet.Cell(row, 6).Style.Fill.BackgroundColor = GetPlateBackgroundColor(plaque.P2);
+						worksheet.Cell(row, 3).Style.Font.FontColor = GetPlateTextColor(plaque.P2);
+						worksheet.Cell(row, 4).Style.Font.FontColor = GetPlateTextColor(plaque.P2);
+						worksheet.Cell(row, 5).Style.Font.FontColor = GetPlateTextColor(plaque.P2);
+						worksheet.Cell(row, 6).Style.Font.FontColor = GetPlateTextColor(plaque.P2);
+
+						row++;
+					}
+				}
+			}
+		}
+
+		worksheet.Columns().AdjustToContents();
+		worksheet.SheetView.FreezeRows(3);
+	}
+
+	private void CreatePlaqueStatisticsSheet(XLWorkbook workbook, List<GetPlaqueMovementResponseDto> data, GetPlaqueMovementRequestDto request)
+	{
+		var worksheet = workbook.Worksheets.Add("آمار گزارش");
+		worksheet.RightToLeft = true;
+
+		worksheet.Cell("A1").Value = "آمار کلی گزارش تردد پلاک‌ها";
+		worksheet.Range("A1:D1").Merge();
+
+		worksheet.Cell("A1").Style.Font.Bold = true;
+		worksheet.Cell("A1").Style.Font.FontSize = 16;
+		worksheet.Cell("A1").Style.Font.FontColor = XLColor.DarkBlue;
+
+		var allDays = data
+			.SelectMany(p => p.Gates)
+			.SelectMany(g => g.Days)
+			.ToList();
+
+		var totalPlaques = data
+			.Select(x => x.PlaqueText)
+			.Where(x => !string.IsNullOrEmpty(x))
+			.Distinct()
+			.Count();
+
+		var totalDrivers = data
+			.Where(x => !string.IsNullOrEmpty(x.PersonName))
+			.Select(x => x.PersonName)
+			.Distinct()
+			.Count();
+
+		var totalGates = data
+			.SelectMany(x => x.Gates)
+			.Select(x => x.GateId)
+			.Distinct()
+			.Count();
+
+		var totalDays = allDays.Count;
+
+		var totalMovements = allDays.Sum(x => x.Movements.Count);
+
+		var totalMinutes = allDays.Sum(x => x.TotalPresenceInMinutes);
+
+		var stats = new[]
+		{
+			("تعداد پلاک‌های شناسایی‌شده", totalPlaques.ToString()),
+			("تعداد رانندگان", totalDrivers.ToString()),
+			("تعداد گیت‌ها", totalGates.ToString()),
+			("تعداد روزهای ثبت‌شده", totalDays.ToString()),
+			("تعداد کل ترددها", totalMovements.ToString()),
+			("مجموع مدت حضور (دقیقه)", totalMinutes.ToString()),
+			("مجموع مدت حضور (ساعت)", Math.Round(totalMinutes / 60.0, 2).ToString()),
+			(
+				"میانگین حضور روزانه (دقیقه)",
+				totalDays > 0
+					? Math.Round(totalMinutes / (double)totalDays, 2).ToString()
+					: "0"
+			)
+		};
+
+		for (int i = 0; i < stats.Length; i++)
+		{
+			worksheet.Cell(i + 3, 1).Value = stats[i].Item1;
+			worksheet.Cell(i + 3, 2).Value = stats[i].Item2;
+
+			worksheet.Cell(i + 3, 1).Style.Font.Bold = true;
+			worksheet.Cell(i + 3, 1).Style.Fill.BackgroundColor =
+				XLColor.FromArgb(217, 225, 242);
+		}
+
+		worksheet.Cell("A13").Value = "اطلاعات فیلتر";
+		worksheet.Range("A13:B13").Merge();
+		worksheet.Cell("A13").Style.Font.Bold = true;
+
+		worksheet.Cell("A14").Value = "بازه زمانی";
+		worksheet.Cell("B14").Value = $"{request.FromDate} تا {request.ToDate}";
+
+		worksheet.Cell("A15").Value = "تاریخ تولید گزارش";
+		worksheet.Cell("B15").Value = DateTime.Now.ToString("yyyy/MM/dd HH:mm");
+
+		worksheet.Column(1).Width = 35;
+		worksheet.Column(2).Width = 30;
+
+		worksheet.Columns().AdjustToContents();
+	}
+
 	// متدهای کمکی
 	private string GetPresenceStatus(int totalMinutes)
 	{
@@ -477,17 +800,51 @@ public class ExcelGenerator
 		return TimeSpan.Zero;
 	}
 
-	//private IXLStyle GetHeaderStyle()
-	//{
-	//	var style = new XLStyle();
-	//	style.Font.Bold = true;
-	//	style.Font.FontSize = 11;
-	//	style.Fill.BackgroundColor = XLColor.FromArgb(79, 129, 189);
-	//	style.Font.FontColor = XLColor.White;
-	//	style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-	//	style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-	//	return style;
-	//}
+	private XLColor GetPlateBackgroundColor(string letter)
+	{
+		return letter switch
+		{
+			"ت" or "ع" or "ک" => XLColor.FromHtml("#fdca14"),
+			"پ" or "ث" => XLColor.FromHtml("#005429"),
+			"آ" => XLColor.FromHtml("#ed1b24"),
+			_ => XLColor.White
+		};
+	}
+
+	private XLColor GetPlateTextColor(string letter)
+	{
+		return letter switch
+		{
+			"پ" or "ث" or "آ" => XLColor.White,
+			_ => XLColor.Black
+		};
+	}
+
+	private string MapPlateLetter(string letter)
+	{
+		return letter switch
+		{
+			"ه" => "ھ",
+			"ا" => "الف",
+			"آ" => "الف",
+			_ => letter
+		};
+	}
+
+	private string FormatDuration(int totalMinutes)
+	{
+		var hours = totalMinutes / 60;
+		var minutes = totalMinutes % 60;
+
+		if (hours == 0)
+			return $"{minutes} دقیقه";
+
+		if (minutes == 0)
+			return $"{hours} ساعت";
+
+		return $"{hours} ساعت و {minutes} دقیقه";
+	}
+
 
 	public static byte[] GeneratePersonnelMovementReport(GetPersonnelMovementRequestDto request,PaginationResponseDto<GetPersonnelMovementResponseDto> response)
 	{

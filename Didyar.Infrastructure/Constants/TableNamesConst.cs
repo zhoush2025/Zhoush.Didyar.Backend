@@ -29,12 +29,14 @@ public class TableNamesConst
 	public const string Province = "Province";
 	public const string ProvincePlaqueCode = "ProvincePlaqueCode";
 	public const string PlaqueType = "PlaqueType";
+	public const string Software = "Software";
 	#endregion
 
 	#region Data
 	public const string PlaqueDetection = "PlaqueDetection";
 	public const string FaceRecognition = "FaceRecognition";
 	public const string DetectionEvent = "DetectionEvent";
+	public const string CameraLog = "CameraLog";
 	#endregion
 
 	#region Module
@@ -49,8 +51,12 @@ public class TableNamesConst
 	public const string Department = "Department";
 	public const string DepartmentGate = "DepartmentGate";
 	public const string DepartmentPerson = "DepartmentPerson";
+	public const string DepartmentVehicle = "DepartmentVehicle";
 	public const string Shift = "Shift";
 	public const string ShiftSchedule = "ShiftSchedule";
+	public const string SmsTemplate = "SmsTemplate";
+	public const string SmsSystemVariable = "SmsSystemVariable";
+	public const string SmsTemplateParameter = "SmsTemplateParameter";
 	#endregion
 
 	#region Events
@@ -60,5 +66,10 @@ public class TableNamesConst
 	public const string AlertDetail = "AlertDetail";
 	public const string AlertDetailGate = "AlertDetailGate";
 	public const string AlertSchedule = "AlertSchedule";
+	#endregion
+
+	#region Tozin
+	public const string Station = "Station";
+	public const string VehicleType = "VehicleType";
 	#endregion
 }

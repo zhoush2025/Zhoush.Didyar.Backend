@@ -6,7 +6,7 @@ using Didyar.Domain.Entities.Identity;
 
 namespace Didyar.Domain.Entities.Data;
 
-public class FaceRecognition
+public class FaceRecognition : BaseEntity
 {
 	[Key]
 	public Guid FaceRecognitionId { get; set; }

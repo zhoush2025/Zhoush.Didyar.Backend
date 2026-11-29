@@ -31,4 +31,6 @@ public class Vehicle : BaseEntity
 
 	[ForeignKey(nameof(VehicleTypeId))]
 	public virtual BasicData? VehicleType { get; set; }
+
+	public virtual List<DepartmentVehicle> Departments { get; set; }
 }

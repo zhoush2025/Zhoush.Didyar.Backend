@@ -1,9 +1,11 @@
-﻿using Didyar.Application.ExtensionMethods;
+﻿using Didyar.Application.Constants;
+using Didyar.Application.ExtensionMethods;
 using Didyar.Application.Repositories.Events;
 using Didyar.Domain.DTOs.Core.Cameras;
 using Didyar.Domain.DTOs.Events.Alerts;
 using Didyar.Domain.DTOs.Shared;
 using Didyar.Domain.Entities.Events;
+using Didyar.Domain.Enums;
 using Didyar.Infrastructure.Context;
 using Didyar.Infrastructure.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -34,8 +36,9 @@ public class AlertRepository : BaseRepository<Alert>, IAlertRepository
 			AlertId = alert.AlertId,
 			Title = alert.Title,
 			Description = alert.Description,
-			PersonIds = alert.Persons.Select(x => x.PersonId).ToList(),
+			PersonIds = alert.Persons.Select(x => x.PersonId ?? Guid.Empty).ToList(),
 			NotificationTypes = alert.NotificationTypes.Select(x => x.NotificationType).ToList(),
+			SmsTemplateId = alert.SmsTemplateId,
 			WeekSchedules = alert.Schedules.Where(x => x.DayOfWeek != null).Select(x => new AlertWeekScheduleDto()
 			{
 				DayOfWeek = x.DayOfWeek ?? 0,
@@ -62,7 +65,7 @@ public class AlertRepository : BaseRepository<Alert>, IAlertRepository
 				{
 					ItemType = x.Key.ItemType,
 					ItemIds = x.Where(d => d.ItemId != null)
-							   .Select(d => d.ItemId!.Value)
+							   .Select(d => d.ItemId!)
 							   .ToList(),
 					AlertType = x.Key.AlertType,
 					Threshold = x.Key.Threshold,
@@ -73,6 +76,30 @@ public class AlertRepository : BaseRepository<Alert>, IAlertRepository
 		};
 
 		return res;
+	}
+
+	public async ValueTask<List<ItemListDto>> GetItemList(Guid companyId, Guid userId)
+	{
+		var user = await _context.Users.FindAsync(userId);
+
+		if (user == null)
+			throw new ApplicationException();
+
+		var powerUserSetting = await _context.Settings.FirstOrDefaultAsync(x => x.Key == SettingKeys.PowerUserId);
+		bool isPowerUser = userId == Guid.Parse(powerUserSetting!.Value);
+
+		var result = await _context.Alerts
+			.Include(x => x.Persons)
+			.Where(x => x.CompanyId == companyId &&
+				(x.Persons.Any(y => y.PersonId == user.PersonId) || isPowerUser == true)
+			)
+			.Select(x => new ItemListDto()
+			{
+				Id = x.AlertId,
+				Text = x.Title ?? "---"
+			}).ToListAsync();
+
+		return result;
 	}
 
 	public async ValueTask<PaginationResponseDto<AlertListDto>> GetList(AlertListRequestDto model, Guid companyId)
@@ -107,7 +134,7 @@ public class AlertRepository : BaseRepository<Alert>, IAlertRepository
 				AlertId = item.AlertId,
 				Title = item.Title,
 				Description = item.Description,
-				PersonNames = string.Join(" , ", item.Persons.Select(x => x.Person.FirstName + " " + x.Person.LastName).ToList()),
+				PersonNames = string.Join(" , ", item.Persons.Select(x => x.RecipientType == Domain.Enums.AlertRecipientType.Person ? x.Person.FirstName + " " + x.Person.LastName : x.RecipientType.ToDisplayName()).ToList()),
 				NotificationTypes = string.Join(" , ", item.NotificationTypes.Select(x => x.NotificationType.ToDisplayName()).ToList()),
 				Details = new List<AlertListDetailDto>()
 			};
@@ -125,7 +152,7 @@ public class AlertRepository : BaseRepository<Alert>, IAlertRepository
 				{
 					ItemType = x.Key.ItemType,
 					ItemIds = x.Where(d => d.ItemId != null)
-							   .Select(d => d.ItemId!.Value)
+							   .Select(d => d.ItemId!)
 							   .ToList(),
 					AlertType = x.Key.AlertType,
 					Threshold = x.Key.Threshold,
@@ -142,33 +169,39 @@ public class AlertRepository : BaseRepository<Alert>, IAlertRepository
 				{
 					case Domain.Enums.AlertItemType.Group:
 						var groups = await _context.Groups
-							.Where(x => detail.ItemIds.Contains(x.GroupId)).Select(x => x.Name).ToListAsync();
+							.Where(x => detail.ItemIds.Contains(x.GroupId.ToString())).Select(x => x.Name).ToListAsync();
 
 						items = string.Join(',', groups);
 						break;
 					case Domain.Enums.AlertItemType.Vehicle:
 						var vehicles = await _context.Vehicles
-							.Where(x => detail.ItemIds.Contains(x.VehicleId)).Select(x => x.Driver.FirstName + " " + x.Driver.LastName).ToListAsync();
+							.Where(x => detail.ItemIds.Contains(x.VehicleId.ToString())).Select(x => x.Driver.FirstName + " " + x.Driver.LastName).ToListAsync();
 
 						items = string.Join(',', vehicles);
 						break;
 					case Domain.Enums.AlertItemType.VehicleType:
 						var vehicleTypes = await _context.BasicDatas
-							.Where(x => detail.ItemIds.Contains(x.BasicDataId)).Select(x => x.Text).ToListAsync();
+							.Where(x => detail.ItemIds.Contains(x.BasicDataId.ToString())).Select(x => x.Text).ToListAsync();
 
 						items = string.Join(',', vehicleTypes);
 						break;
 					case Domain.Enums.AlertItemType.VehicleCategory:
+						var vehicleCategories = detail.ItemIds
+							.Select(x => (VehicleType)int.Parse(x))
+							.Select(x => x.ToDisplayName())
+							.ToList();
+
+						items = string.Join(',', vehicleCategories);
 						break;
 					case Domain.Enums.AlertItemType.PlaqueType:
 						var plaqueTypes = await _context.PlaqueTypes
-							.Where(x => detail.ItemIds.Contains(x.PlaqueTypeId)).Select(x => x.Name).ToListAsync();
+							.Where(x => detail.ItemIds.Contains(x.PlaqueTypeId.ToString())).Select(x => x.Name).ToListAsync();
 
 						items = string.Join(',', plaqueTypes);
 						break;
 					case Domain.Enums.AlertItemType.Person:
 						var persons = await _context.Persons
-							.Where(x => detail.ItemIds.Contains(x.PersonId)).Select(x => x.FirstName + " " + x.LastName).ToListAsync();
+							.Where(x => detail.ItemIds.Contains(x.PersonId.ToString())).Select(x => x.FirstName + " " + x.LastName).ToListAsync();
 
 						items = string.Join(',', persons);
 						break;

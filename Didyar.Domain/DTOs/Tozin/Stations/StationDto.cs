@@ -1,0 +1,18 @@
+﻿namespace Didyar.Domain.DTOs.Tozin.Stations;
+
+public class StationDto
+{
+	public Guid StationId { get; set; }
+
+	public string Name { get; set; }
+
+	public string CameraRTSP { get; set; }
+
+	public string Description { get; set; }
+
+	public string COM { get; set; }
+
+	public int BaudRate { get; set; }
+
+	public int DataBits { get; set; }
+}

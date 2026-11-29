@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.12.35527.113 d17.12
+VisualStudioVersion = 17.12.35527.113
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Didyar.Application", "Didyar.Application\Didyar.Application.csproj", "{10B5C8EE-E7FC-4845-BDF0-2C859B195C2D}"
 EndProject
@@ -10,6 +10,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Didyar.Infrastructure", "Didyar.Infrastructure\Didyar.Infrastructure.csproj", "{E30D5E0D-2D4B-4017-A1B6-005F910B0241}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Didyar.WebAPI", "Didyar.WebAPI\Didyar.WebAPI.csproj", "{DBCD4A2C-C15C-4CA6-ACE0-A598182985A4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Didyar.Tozin.WindowsApp", "Didyar.Tozin.WindowsApp\Didyar.Tozin.WindowsApp.csproj", "{3CCBC8B4-C488-468C-899E-D982F612254E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestSerialPort", "TestSerialPort\TestSerialPort.csproj", "{4917ED19-E199-4B72-BBAE-DAD3B4A5A1BD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +37,14 @@ Global
 		{DBCD4A2C-C15C-4CA6-ACE0-A598182985A4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DBCD4A2C-C15C-4CA6-ACE0-A598182985A4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DBCD4A2C-C15C-4CA6-ACE0-A598182985A4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3CCBC8B4-C488-468C-899E-D982F612254E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CCBC8B4-C488-468C-899E-D982F612254E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CCBC8B4-C488-468C-899E-D982F612254E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CCBC8B4-C488-468C-899E-D982F612254E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4917ED19-E199-4B72-BBAE-DAD3B4A5A1BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4917ED19-E199-4B72-BBAE-DAD3B4A5A1BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4917ED19-E199-4B72-BBAE-DAD3B4A5A1BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4917ED19-E199-4B72-BBAE-DAD3B4A5A1BD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

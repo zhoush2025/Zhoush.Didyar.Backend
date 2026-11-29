@@ -20,5 +20,9 @@ public class FaceRecognitionListDto
 
 	public string ImageAddress { get; set; }
 
+	public bool IsUnknown { get; set; }
+
+	public bool IsDeleted { get; set; }
+
 	public int TotalCount { get; set; }
 }

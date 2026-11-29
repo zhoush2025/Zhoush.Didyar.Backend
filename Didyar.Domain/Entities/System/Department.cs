@@ -25,4 +25,6 @@ public class Department : BaseEntity
 	public virtual ICollection<DepartmentGate> Gates { get; set; }
 
 	public virtual ICollection<DepartmentPerson> Persons { get; set; }
+
+	public virtual ICollection<DepartmentVehicle> Vehicles { get; set; }
 }

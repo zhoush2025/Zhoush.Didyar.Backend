@@ -19,6 +19,7 @@ public class PlaqueDetectionAlertQueueItem
 	public string P3 { get; set; }
 	public string P4 { get; set; }
 	public bool WithoutPlaque { get; set; }
+	public int? VehicleCategory { get; set; }
 }
 
 public class FaceRecognitionAlertQueueItem

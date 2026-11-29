@@ -7,11 +7,14 @@ using Didyar.Application.Utils;
 using Didyar.Domain.DTOs.Core.Cameras;
 using Didyar.Domain.DTOs.Data.PlaqueDetections;
 using Didyar.Domain.DTOs.Events.Alerts;
+using Didyar.Domain.DTOs.Reports.FaceRecognition;
+using Didyar.Domain.DTOs.Reports.PlaqueDetection;
 using Didyar.Domain.DTOs.Shared;
 using Didyar.Domain.Entities.Data;
 using Didyar.Domain.Enums;
 using Didyar.Infrastructure.Context;
 using Didyar.Infrastructure.Helpers;
+using IPE.SmsIrClient.Models.Requests;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
@@ -26,7 +29,9 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 	private readonly ISmsService _smsService;
 	private readonly ITelegramService _telegramService;
 	private readonly IBaleService _baleService;
-	public PlaqueDetectionRepository(DatabaseContext context, ICurrentUser currentUser, IDetectionEventRepository detectionEventRepository, ISmsService smsService, ITelegramService telegramService, IBaleService baleService) : base(context)
+	private readonly ISignalRService _signalRService;
+
+	public PlaqueDetectionRepository(DatabaseContext context, ICurrentUser currentUser, IDetectionEventRepository detectionEventRepository, ISmsService smsService, ITelegramService telegramService, IBaleService baleService, ISignalRService signalRService) : base(context)
 	{
 		_context = context;
 		_currentUser = currentUser;
@@ -34,6 +39,7 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 		_smsService = smsService;
 		_telegramService = telegramService;
 		_baleService = baleService;
+		_signalRService = signalRService;
 	}
 
 	public async ValueTask<bool> CheckDuplicate(Guid cameraId, DateTime dateTime)
@@ -111,6 +117,7 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 			UserId = _currentUser.UserId,
 			GroupIds = groupIds,
 			VehicleIds = vehicleIds,
+			ShowDeleted = model!.ShowDeleted,
 			//model!.RuleType,
 			//model.LastSeenDate
 		};
@@ -142,6 +149,51 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 		};
 	}
 
+	public async ValueTask<PlaqueDetectionDashboardDto> GetPlaqueDetectionDashboard(PlaqueDetectionDashboardRequestDto model, Guid companyId)
+	{
+		using var connection = new SqlConnection(
+		_context.Database.GetConnectionString());
+
+		var parameters = new DynamicParameters();
+
+		parameters.Add("@StartDate", model.StartDate, DbType.DateTime);
+		parameters.Add("@EndDate", model.EndDate, DbType.DateTime);
+		parameters.Add("@CompanyId", companyId, DbType.Guid);
+
+		using var result = await connection.QueryMultipleAsync(
+			"[Report].[GetPlaqueDetectionDashboardData]",
+			parameters,
+			commandType: CommandType.StoredProcedure
+		);
+
+		var response = new PlaqueDetectionDashboardDto
+		{
+			Summary = await result.ReadSingleAsync<PlaqueDetectionDashboardSummaryDto>(),
+
+			HourlyTraffic = (await result.ReadAsync<PlaqueDetectionHourlyDto>()).ToList(),
+
+			VehicleTypes = (await result.ReadAsync<PlaqueDetectionVehicleTypeDto>()).ToList(),
+
+			DailyTraffic = (await result.ReadAsync<PlaqueDetectionDailyDto>()).ToList(),
+
+			PlaqueTypes = (await result.ReadAsync<PlaqueDetectionPlaqueTypeDto>()).ToList(),
+
+			Groups = (await result.ReadAsync<PlaqueDetectionGroupDto>()).ToList(),
+
+			GroupHourlyTraffic = (await result.ReadAsync<PlaqueDetectionGroupHourlyDto>()).ToList(),
+
+			Heatmap = (await result.ReadAsync<PlaqueDetectionHeatmapDto>()).ToList(),
+
+			TopPlates = (await result.ReadAsync<PlaqueDetectionTopPlateDto>()).ToList(),
+
+			Gates = (await result.ReadAsync<PlaqueDetectionGateDto>()).ToList(),
+
+			Alerts = (await result.ReadAsync<PlaqueDetectionAlertDto>()).ToList()
+		};
+
+		return response;
+	}
+
 	public async ValueTask<List<PlaqueHistoryListDto>> GetPlaqueHistory(PlaqueHistoryListRequestDto model)
 	{
 		DateTime? fromDate = model.FromDate.ToGregorianDateTime();
@@ -167,6 +219,57 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 		return res.ToList() ?? new List<PlaqueHistoryListDto>();
 	}
 
+	public async ValueTask<Tuple<int, List<PlaqueMovementDto>>> GetPlaqueMovements(GetPlaqueMovementRequestDto model, Guid companyId)
+	{
+		string connectionString = _context.Database.GetConnectionString()!;
+		using var connection = new SqlConnection(connectionString);
+
+		string gateIds = (model.GateIds != null && model.GateIds.Count > 0 ? string.Join(',', model.GateIds) : "");
+		string shiftIds = (model.ShiftIds != null && model.ShiftIds.Count > 0 ? string.Join(',', model.ShiftIds) : "");
+		string departmentIds = (model.DepartmentIds != null && model.DepartmentIds.Count > 0 ? string.Join(',', model.DepartmentIds) : "");
+		string vehicleIds = (model.VehicleIds != null && model.VehicleIds.Count > 0 ? string.Join(',', model.VehicleIds) : "");
+		string? p1 = model.P1;
+		string? p2 = model.P2;
+		string? p3 = model.P3;
+		string? p4 = model.P4;
+
+
+		DateTime? fromDate = model.FromDate.ToGregorianDateTime();
+		DateTime? toDate = model.ToDate.ToGregorianDateTime();
+
+		var parameters = new DynamicParameters();
+		parameters.Add("@StartDate", fromDate, DbType.DateTime);
+		parameters.Add("@EndDate", toDate, DbType.DateTime);
+		parameters.Add("@CompanyId", companyId, DbType.Guid);
+		parameters.Add("@GateIds", gateIds, DbType.String);
+		parameters.Add("@ShiftIds", shiftIds, DbType.String);
+		parameters.Add("@DepartmentIds", departmentIds, DbType.String);
+		parameters.Add("@VehicleIds", vehicleIds, DbType.String);
+		parameters.Add("@PageIndex", model.PageIndex, DbType.Int32);
+		parameters.Add("@PageSize", model.PageSize, DbType.Int32);
+		parameters.Add("@FilterAttendanceTime", model.FilterAttendanceTime, DbType.Boolean);
+		parameters.Add("@FilterAttendanceOperator", model.FilterAttendanceOperator, DbType.Int32);
+		parameters.Add("@FilterAttendanceMinutes", model.FilterAttendanceMinutes, DbType.Int32);
+		parameters.Add("@RemoveGap", model.RemoveGap, DbType.Boolean);
+		parameters.Add("@P1", p1, DbType.String);
+		parameters.Add("@P2", p2, DbType.String);
+		parameters.Add("@P3", p3, DbType.String);
+		parameters.Add("@P4", p4, DbType.String);
+		parameters.Add("@MaximumDifferenceCount", model.MaximumDifferenceCount, DbType.Int32);
+
+		using var multi = await connection.QueryMultipleAsync(
+			"[Report].[GetPlaqueMovements]",
+			parameters,
+			commandType: CommandType.StoredProcedure);
+
+		var totalCount = await multi.ReadSingleAsync<int>();
+
+		var data = (await multi.ReadAsync<PlaqueMovementDto>()).ToList();
+
+
+		return new Tuple<int, List<PlaqueMovementDto>>(totalCount, data);
+	}
+
 	public async ValueTask SendDetectedPlaqueEvents(AlertQueueItem model)
 	{
 		try
@@ -183,7 +286,8 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 				P4 = model.PlaqueItem!.P4,
 				CameraId = model.CameraId,
 				DetectionDateTime = model.DetectionDate,
-				WithoutPlaque = model.PlaqueItem!.WithoutPlaque
+				WithoutPlaque = model.PlaqueItem!.WithoutPlaque,
+				VehicleCategory = model.PlaqueItem.VehicleCategory
 			};
 
 			DynamicParameters parameters = new DynamicParameters();
@@ -194,28 +298,8 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 
 			foreach (var item in events)
 			{
-				var plaqueDetectionEvent = new DetectionEvent()
-				{
-					DateTime = model.DetectionDate,
-					Contacts = item.Contacts,
-					AlertTitle = item.AlertTitle,
-					ItemType = DetectionEventItemType.PlaquDetection,
-					ItemId = model.PlaqueItem!.PlaqueDetectionId,
-					EventText = AlertHelper.GetPlaqueAlertText(item, model),
-				};
-
-				await _detectionEventRepository.AddAsync(plaqueDetectionEvent, default);
-
-				string[] phoneNumbers = item.PhoneNumbers?.Split(',').ToArray() ?? new string[]{  };
-				List<AlertNotificationTypes> notificationTypes = item.NotificationTypes
-					.Split(',')
-					.Select(x => (AlertNotificationTypes)int.Parse(x))
-					.ToList();
-
 				string plaque = model.PlaqueItem!.WithoutPlaque ? "فاقد پلاک" : $"{model.PlaqueItem!.P1} {model.PlaqueItem!.P2} {model.PlaqueItem!.P3} ایران {model.PlaqueItem!.P4}";
-
 				const string rtl = "\u200F";
-
 				var message =
 					$"{rtl}🚨 <b>هشدار {item.AlertTitle}</b>\n\n" +
 					$"{rtl}<b>نوع:</b> {item.AlertType.ToDisplayName()}\n" +
@@ -224,6 +308,27 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 					$"{rtl}<b>تاریخ و زمان:</b> {model.DetectionDate.ToPersian()}\n\n" +
 					$"{rtl}━━━━━━━━━━━━━━━━━━\n" +
 					$"{rtl}🤖 <b>سامانه هوشمند دیدیار</b>";
+
+				var plaqueDetectionEvent = new DetectionEvent()
+				{
+					AlertId = item.AlertId,
+					DateTime = model.DetectionDate,
+					Contacts = item.Contacts ?? "بدون مخاطب",
+					AlertTitle = item.AlertTitle,
+					ItemType = DetectionEventItemType.PlaquDetection,
+					ItemId = model.PlaqueItem!.PlaqueDetectionId,
+					EventText = message,
+				};
+
+				await _detectionEventRepository.AddAsync(plaqueDetectionEvent, default);
+
+				string[] phoneNumbers = item.PhoneNumbers?.Split(',').ToArray() ?? new string[]{  };
+				string[] baleChatIds = item.BaleChatIds?.Split(',').ToArray() ?? new string[]{  };
+
+				List<AlertNotificationTypes> notificationTypes = item.NotificationTypes
+					.Split(',')
+					.Select(x => (AlertNotificationTypes)int.Parse(x))
+					.ToList();
 
 				if (notificationTypes.Contains(AlertNotificationTypes.Telgram))
 				{
@@ -246,7 +351,8 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 
 						await _baleService.SendEventAsync(
 							message,
-							byteArrayImage);
+							byteArrayImage,
+							baleChatIds);
 					}
 					catch { }
 				}
@@ -257,16 +363,22 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 					{
 						try
 						{
-							await _smsService.SendPlaqueDetectionEvent(phoneNumber, $"هشدار {item.AlertType.ToDisplayName()}", item.GateName, plaque, model.DetectionDate.ToPersian());
+							if (item.SmsTemplateId == null)
+							{
+								await _smsService.SendPlaqueDetectionEvent(phoneNumber, $"هشدار {item.AlertType.ToDisplayName()}", item.GateName, plaque, model.DetectionDate.ToPersian());
+							}
+							else
+							{
+								var smsParameters = BuildSmsParameters(item.SmsVariables,model,item);
+
+								await _smsService.VerifySendAsync(phoneNumber, item.SmsTemplateId.Value, smsParameters);
+							}
 						}
 						catch {  }
 					}
 				}
 
-				//if (phoneNumbers.Length > 0)
-				//{
-				//	var res = await _smsService.BulkSendAsync(message, phoneNumbers);
-				//}
+				await _signalRService.SendEvents(item.PersonsIdsList, plaqueDetectionEvent);
 			}
 		}
 		catch (Exception ex)
@@ -274,4 +386,46 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 
 		}
 	}
+
+
+	private VerifySendParameter[] BuildSmsParameters(
+		string? smsVariables,
+		AlertQueueItem model,
+		DetectedPlaqueEventDto item)
+	{
+		string plaque = model.PlaqueItem!.WithoutPlaque
+			? "فاقد پلاک"
+			: $"{model.PlaqueItem.P1} {model.PlaqueItem.P2} {model.PlaqueItem.P3} ایران {model.PlaqueItem.P4}";
+
+		var availableVariables = new Dictionary<string, string>
+		{
+			["PLAQUE"] = plaque,
+
+			["DATE"] = model.DetectionDate.ToPersian(),
+
+			["TIME"] = model.DetectionDate.ToString("HH:mm"),
+
+			["GATE"] = item.GateName ?? string.Empty,
+
+			// برای موارد زیر باید اطلاعات مربوطه
+			// در DTO یا از طریق Query دریافت شوند.
+			// ["CAMERA"] = item.CameraName ?? string.Empty,
+			// ["PERSON"] = item.PersonName ?? string.Empty,
+			// ["COMPANY"] = item.CompanyName ?? string.Empty,
+		};
+
+		if (string.IsNullOrWhiteSpace(smsVariables))
+			return Array.Empty<VerifySendParameter>();
+
+		return smsVariables
+			.Split(',', StringSplitOptions.RemoveEmptyEntries)
+			.Select(x => x.Trim().ToUpperInvariant())
+			.Distinct()
+			.Where(availableVariables.ContainsKey)
+			.Select(variable => new VerifySendParameter(
+				variable,
+				availableVariables[variable]))
+			.ToArray();
+	}
+
 }

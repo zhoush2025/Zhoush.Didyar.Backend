@@ -6,6 +6,8 @@ public class DetectionEvent : BaseEntity
 {
 	public Guid DetectionEventId { get; set; }
 
+	public Guid AlertId { get; set; }
+
 	public DetectionEventItemType ItemType { get; set; }
 
 	public Guid ItemId { get; set; }

@@ -7,6 +7,7 @@ using Didyar.WebAPI.ApplicationServices;
 using Didyar.WebAPI.Handlers;
 using Didyar.WebAPI.Hubs;
 using Didyar.WebAPI.Middlewares;
+using Didyar.WebAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
@@ -142,6 +143,16 @@ builder.Services.AddCors(options => options.AddPolicy("CorsPolicy",
 builder.Services.Configure<SmsIrOptions>(builder.Configuration.GetSection("SMS"));
 #endregion
 
+//if (builder.Environment.IsProduction())
+//{
+	var contentRoot = builder.Environment.ContentRootPath;
+	var licenseFile = Path.Combine(contentRoot, "wwwroot/Reports", "license.key");
+	Stimulsoft.Base.StiLicense.LoadFromFile(licenseFile);
+//}
+
+
+
+
 builder.Services.AddSignalR();
 
 var app = builder.Build();
@@ -242,6 +253,26 @@ app.Map("/ws", async context =>
 	else
 	{
 		context.Response.StatusCode = 400;
+	}
+});
+
+app.MapGet("/events", async (
+	HttpContext context,
+	EventService eventService) =>
+{
+	context.Response.Headers.ContentType = "text/event-stream";
+	context.Response.Headers.CacheControl = "no-cache";
+	context.Response.Headers.Append("X-Accel-Buffering", "no");
+
+	await context.Response.WriteAsync(": connected\n\n");
+
+	await foreach (var message in eventService.Subscribe(
+		context.RequestAborted))
+	{
+		await context.Response.WriteAsync(
+			$"event: notification\ndata: {message}\n\n");
+
+		await context.Response.Body.FlushAsync();
 	}
 });
 

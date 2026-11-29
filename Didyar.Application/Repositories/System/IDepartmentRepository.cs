@@ -8,7 +8,7 @@ public interface IDepartmentRepository : IBaseRepository<Department>
 {
 	ValueTask<List<DepartmentListDto>> GetList(DepartmentListRequestDto model, Guid companyId);
 
-	ValueTask<List<ItemListDto>> GetItemList(Guid companyId);
+	ValueTask<List<DepartmentItemListDto>> GetItemList(Guid companyId);
 
 	ValueTask<DepartmentDto> GetById(Guid departmentId);
 }

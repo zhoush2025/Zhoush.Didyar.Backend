@@ -1,0 +1,506 @@
+﻿<Window x:Class="Didyar.Tozin.WindowsApp.Views.Windows.RegisterWeighingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:controls="clr-namespace:Didyar.Tozin.WindowsApp.Views.Controls"
+        Title="ثبت توزین"
+        MinWidth="900"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        WindowState="Maximized"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        FlowDirection="RightToLeft"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <!-- اندازه طراحی: 1380x860 — کل محتوا با اندازه پنجره مقیاس می‌شود -->
+    <Grid x:Name="ScaleHost">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+
+        <Border x:Name="RootBorder" Background="{StaticResource BrushBackground}" CornerRadius="12" Margin="12">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="5" Direction="270" Opacity=".25" Color="#0B1220"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="58"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="72"/>
+                </Grid.RowDefinitions>
+
+                <!-- ===== نوار عنوان ===== -->
+                <Border x:Name="TitleBar" Grid.Row="0" Background="{StaticResource BrushDark}"
+                    BorderBrush="{StaticResource BrushAmber}" BorderThickness="0,0,0,2"
+                    CornerRadius="12,12,0,0"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Grid Margin="22,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource BrushAmber}">
+                                <iconPacks:PackIconMaterial Kind="Scale" Width="21" Height="21"
+                                                        Foreground="{StaticResource BrushInk}"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="دیدیار توزین" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="سامانه هوشمند مدیریت توزین" FontSize="9" Foreground="#8B95A3" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1" Text="ثبت توزین جدید" FontSize="12" Foreground="#9AA5B4"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="بزرگ‌نمایی" Click="MaximizeButton_Click">
+                                <iconPacks:PackIconMaterial x:Name="MaximizeIcon" Kind="WindowMaximize" Width="10" Height="10"/>
+                            </Button>
+                            <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="بستن"
+                                Tag="{StaticResource BrushRed}" Click="CloseButton_Click">
+                                <iconPacks:PackIconMaterial Kind="Close" Width="10" Height="10"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ===== محتوا ===== -->
+                <Grid Grid.Row="1" Margin="24,20,24,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="22"/>
+                        <ColumnDefinition Width="520"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ───────── ستون فرم (سمت راست) ───────── -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <ProgressBar Grid.Row="0" Height="3" IsIndeterminate="True" Margin="0,0,0,10"
+                                 Foreground="{StaticResource BrushAmber}" Background="#E5E9EF" BorderThickness="0"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
+
+                        <!-- خطای دریافت اطلاعات اولیه -->
+                        <Border Grid.Row="1" Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1"
+                            CornerRadius="8" Padding="14,10" Margin="0,0,0,14"
+                            Visibility="{Binding HasLoadError, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <iconPacks:PackIconMaterial Kind="AlertCircleOutline" Width="18" Height="18"
+                                                        Foreground="{StaticResource BrushRed}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding LoadError}" FontSize="12" Foreground="#991B1B"
+                                       TextWrapping="Wrap" Margin="10,0" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Style="{StaticResource AppTheme.SecondaryButton}"
+                                    Command="{Binding LoadDataCommand}" MinHeight="34" Padding="14,6" Content="تلاش مجدد"/>
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+
+                                <!-- ═════ کارت ۱: اطلاعات ثبت ═════ -->
+                                <Border Style="{StaticResource Form.Card}" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                            <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource BrushAmber}"/>
+                                            <TextBlock Text="اطلاعات ثبت" Style="{StaticResource Form.SectionTitle}" Margin="10,0,0,0"/>
+                                        </StackPanel>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- ایستگاه -->
+                                            <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                                <TextBlock Text="ایستگاه توزین" Style="{StaticResource Form.Label}"/>
+                                                <ComboBox Style="{StaticResource Form.ComboBox}"
+                                                      ItemsSource="{Binding Stations}"
+                                                      SelectedItem="{Binding SelectedStation, Mode=TwoWay}"
+                                                      Tag="ایستگاه را انتخاب کنید">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Name}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <TextBlock Text="{Binding SelectedStation.Description}" FontSize="11"
+                                                       Foreground="{StaticResource BrushMuted}" Margin="2,6,0,0"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,14">
+                                                <TextBlock Text="سریال (اختیاری)" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}" FlowDirection="LeftToRight"
+                                                     Text="{Binding Serial, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="سریال"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,14">
+                                                <TextBlock Text="شماره قبض" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}" FlowDirection="LeftToRight"
+                                                     Text="{Binding ReceiptNumber, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="شماره قبض"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                                                <TextBlock Text="تاریخ و زمان" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}" FlowDirection="LeftToRight"
+                                                     IsReadOnly="True" Focusable="False" FontFamily="Consolas"
+                                                     Text="{Binding DateTimeText, Mode=OneWay}"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,14">
+                                                <TextBlock Text="اپراتور" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}"
+                                                     IsReadOnly="True" Focusable="False"
+                                                     Text="{Binding OperatorName, Mode=OneWay}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ═════ کارت ۲: وسیله نقلیه و راننده ═════ -->
+                                <Border Style="{StaticResource Form.Card}" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                            <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource BrushBlue}"/>
+                                            <TextBlock Text="وسیله نقلیه، راننده و بار" Style="{StaticResource Form.SectionTitle}" Margin="10,0,0,0"/>
+                                        </StackPanel>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                                <TextBlock Text="پلاک وسیله نقلیه" Style="{StaticResource Form.Label}"/>
+                                                <controls:IranianPlateControl HorizontalAlignment="Left"
+                                                                          P1="{Binding PlateP1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                          P2="{Binding PlateP2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                          P3="{Binding PlateP3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                          P4="{Binding PlateP4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,14">
+                                                <TextBlock Text="نام و نام خانوادگی راننده" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}"
+                                                     Text="{Binding DriverName, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="نام راننده"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,14">
+                                                <TextBlock Text="نوع وسیله نقلیه" Style="{StaticResource Form.Label}"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox Style="{StaticResource Form.ComboBox}"
+                                                      ItemsSource="{Binding VehicleTypes}"
+                                                      SelectedItem="{Binding SelectedVehicleType, Mode=TwoWay}"
+                                                      Tag="نوع وسیله را انتخاب کنید">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Text="{Binding Title}"/>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding TozinPriceText}"
+                                                                       FontSize="11" Foreground="#667085" Margin="16,0,0,0"
+                                                                       VerticalAlignment="Center"/>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <Button Grid.Column="1" Style="{StaticResource Form.AddButton}" Margin="8,0,0,0"
+                                                        Command="{Binding AddVehicleTypeCommand}" ToolTip="افزودن نوع وسیله‌ی جدید">
+                                                        <iconPacks:PackIconMaterial Kind="Plus" Width="16" Height="16"/>
+                                                    </Button>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                                                <TextBlock Text="نوع بار" Style="{StaticResource Form.Label}"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ComboBox Style="{StaticResource Form.ComboBox}"
+                                                      ItemsSource="{Binding CargoTypes}"
+                                                      SelectedItem="{Binding SelectedCargoType, Mode=TwoWay}"
+                                                      Tag="نوع بار را انتخاب کنید">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding Text}"/>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <Button Grid.Column="1" Style="{StaticResource Form.AddButton}" Margin="8,0,0,0"
+                                                        Command="{Binding AddCargoTypeCommand}" ToolTip="افزودن نوع بار جدید">
+                                                        <iconPacks:PackIconMaterial Kind="Plus" Width="16" Height="16"/>
+                                                    </Button>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,14">
+                                                <TextBlock Text="شرکت" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}"
+                                                     Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="نام شرکت"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ═════ کارت ۳: وزن و پرداخت ═════ -->
+                                <Border Style="{StaticResource Form.Card}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                            <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource BrushGreen}"/>
+                                            <TextBlock Text="وضعیت توزین و پرداخت" Style="{StaticResource Form.SectionTitle}" Margin="10,0,0,0"/>
+                                        </StackPanel>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" Margin="0,0,0,14">
+                                                <TextBlock Text="نوع وزن" Style="{StaticResource Form.Label}"/>
+                                                <UniformGrid Columns="2">
+                                                    <RadioButton Style="{StaticResource Form.Segment}" GroupName="WeightKind"
+                                                             Content="وزن خالی" Margin="0,0,4,0"
+                                                             IsChecked="{Binding IsEmptyWeight, Mode=TwoWay}"/>
+                                                    <RadioButton Style="{StaticResource Form.Segment}" GroupName="WeightKind"
+                                                             Content="وزن پر" Margin="4,0,0,0"
+                                                             IsChecked="{Binding IsLoadedWeight, Mode=TwoWay}"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2" Margin="0,0,0,14">
+                                                <TextBlock Text="وضعیت پرداخت" Style="{StaticResource Form.Label}"/>
+                                                <UniformGrid Columns="2">
+                                                    <RadioButton Style="{StaticResource Form.Segment}" GroupName="PaymentStatus"
+                                                             Content="پرداخت شده" Margin="0,0,4,0"
+                                                             IsChecked="{Binding IsPaid, Mode=TwoWay}"/>
+                                                    <RadioButton Style="{StaticResource Form.Segment}" GroupName="PaymentStatus"
+                                                             Content="پرداخت نشده" Margin="4,0,0,0"
+                                                             IsChecked="{Binding IsUnpaid, Mode=TwoWay}"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="4" Margin="0,0,0,14">
+                                                <TextBlock Text="مبلغ توزین (تومان)" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}" FlowDirection="LeftToRight"
+                                                     Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="0"/>
+                                                <TextBlock Text="{Binding AmountDisplay}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource BrushGreen}" Margin="2,6,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ───────── ستون دوربین و باسکول (سمت چپ) ───────── -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- تصویر زنده‌ی دوربین -->
+                        <Border Grid.Row="0" Background="{StaticResource BrushDark}" CornerRadius="10" MinHeight="260">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Margin="18,14,18,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="Cctv" Width="18" Height="18"
+                                                                Foreground="{StaticResource BrushAmber}"/>
+                                        <TextBlock Text="{Binding CameraTitle}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="White" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="{StaticResource BrushDarkSoft}" CornerRadius="5" Padding="9,3">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="7" Height="7" VerticalAlignment="Center">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="#6B7686"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCameraLive}" Value="True">
+                                                                <Setter Property="Fill" Value="#EF4444"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Text="LIVE" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                                                   Foreground="#9AA5B4" Margin="6,0,0,0" FlowDirection="LeftToRight"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- پخش زنده‌ی RTSP -->
+                                <Border x:Name="CameraHost" Grid.Row="1" Margin="12,0,12,12" Background="#0B0F14" CornerRadius="8" ClipToBounds="True">
+                                    <controls:RtspPlayerControl Source="{Binding CameraUrl}"
+                                                            IdleText="{Binding CameraStatusText}"
+                                                            IsPlaying="{Binding IsCameraLive, Mode=OneWayToSource}"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- وزن باسکول -->
+                        <Border Grid.Row="1" Background="{StaticResource BrushDark}" CornerRadius="10"
+                            Padding="18,14,18,16" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="ScaleBalance" Width="18" Height="18"
+                                                                Foreground="{StaticResource BrushAmber}"/>
+                                        <TextBlock Text="وزن باسکول" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="White" Margin="10,0,0,0"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="1" Background="{StaticResource BrushDarkSoft}" CornerRadius="6" Padding="10,5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="{StaticResource BrushRed}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsScaleConnected}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource BrushLedGreen}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Text="{Binding ScaleStatusText}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="#D1D5DB" Margin="7,0,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Background="#0B0F14" CornerRadius="8" Padding="18,10" Margin="0,14,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="کیلوگرم" FontSize="12" Foreground="#8B95A3" VerticalAlignment="Bottom" Margin="0,0,0,10"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding WeightText}" FontFamily="Consolas"
+                                               FontSize="58" FontWeight="Bold" Foreground="{StaticResource BrushAmber}"
+                                               FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Text="{Binding SerialPortInfo}" FontFamily="Consolas" FontSize="10"
+                                       Foreground="#6B7686" Margin="0,10,0,0" FlowDirection="LeftToRight"
+                                       HorizontalAlignment="Center"/>
+
+                                <TextBlock Text="{Binding ScaleMessage}" FontSize="11" Foreground="#FBBF24"
+                                       FlowDirection="RightToLeft" TextAlignment="Center" TextWrapping="Wrap"
+                                       Margin="0,8,0,0"/>
+
+                                <TextBlock Text="{Binding LastRawData}" FontFamily="Consolas" FontSize="10"
+                                       Foreground="#4B5563" FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis"
+                                       HorizontalAlignment="Center" Margin="0,6,0,0"
+                                       ToolTip="آخرین داده‌ی خام دریافتی از باسکول"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- ===== نوار عملیات ===== -->
+                <Border x:Name="FooterBar" Grid.Row="2" Background="{StaticResource BrushSurface}" CornerRadius="0,0,12,12"
+                    BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0">
+                    <Grid Margin="24,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveCommand}"
+                                MinWidth="170">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="ContentSaveOutline" Width="17" Height="17"
+                                                            VerticalAlignment="Center"/>
+                                    <TextBlock Text="ثبت توزین" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding ClearCommand}"
+                                Margin="10,0,0,0" MinWidth="120">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="Eraser" Width="15" Height="15" VerticalAlignment="Center"/>
+                                    <TextBlock Text="پاک‌کردن فرم" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource AppTheme.SecondaryButton}" Click="CloseButton_Click"
+                                IsCancel="True" Margin="10,0,0,0" MinWidth="110" Content="انصراف"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -13,4 +13,6 @@ public enum UserPermissionItemType
 
 	Vehicle = 2,
 	Person = 3,
+
+	Department = 4
 }

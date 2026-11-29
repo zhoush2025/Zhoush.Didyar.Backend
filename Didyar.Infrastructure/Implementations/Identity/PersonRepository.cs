@@ -4,7 +4,11 @@ using Didyar.Domain.DTOs.Shared;
 using Didyar.Domain.Entities.Identity;
 using Didyar.Infrastructure.Context;
 using Didyar.Infrastructure.Helpers;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.Design;
 
 namespace Didyar.Infrastructure.Implementations.Identity;
@@ -90,8 +94,22 @@ public class PersonRepository : BaseRepository<Person>, IPersonRepository
 		};
 
 		var paginationResponse = await PaginationHelper.PaginateAsync(query, paginationRequest, CancellationToken.None);
-
 		return paginationResponse;
+	}
+	public async ValueTask<PersonDto> GetPersonById(Guid personId)
+	{
+		var result = await _context.Persons
+			.Where(x => x.PersonId == personId)
+			.Select(x => new PersonDto()
+			{
+				FirstName = x.FirstName,
+				LastName = x.LastName,
+				PersonnelCode = x.PersonnelCode,
+				PersonId = x.PersonId,
+				Photos = x.Photos.Select(y => y.Photo).ToList()
+			}).FirstOrDefaultAsync();
+
+		return result;
 	}
 
 	public async ValueTask<List<PersonDto>> GetPersons(Guid companyId, DateTime? lastUpdateDateTime, int pageIndex, int pageSize)
@@ -110,5 +128,25 @@ public class PersonRepository : BaseRepository<Person>, IPersonRepository
 			}).ToListAsync();
 
 		return result;
+	}
+
+	public async ValueTask<bool> IsPhoneNumberExists(string phoneNumber)
+	{
+		var result = await _context.Persons.AnyAsync(x => x.PhoneNumber == phoneNumber);
+
+		return result;
+	}
+
+	public async ValueTask<bool> RegisterBaleChatId(string phoneNumber, string chatId)
+	{
+		var people = await _context.Persons.Where(x => x.PhoneNumber == phoneNumber).ToListAsync();
+
+		foreach (var person in people)
+		{
+			person.BaleChatId = chatId;
+			await UpdateAsync(person, default);
+		}
+
+		return true;
 	}
 }

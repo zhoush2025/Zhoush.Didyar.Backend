@@ -1,4 +1,6 @@
-﻿using Didyar.Domain.Enums;
+﻿using Didyar.Domain.Converters;
+using Didyar.Domain.Enums;
+using System.Text.Json.Serialization;
 
 namespace Didyar.Domain.DTOs.Events.Alerts;
 
@@ -6,7 +8,8 @@ public class AlertDetailDto
 {
 	public AlertItemType ItemType { get; set; }
 
-	public List<Guid>? ItemIds { get; set; }
+	[JsonConverter(typeof(FlexibleStringListConverter))]
+	public List<string>? ItemIds { get; set; }
 
 	public AlertType AlertType { get; set; }
 

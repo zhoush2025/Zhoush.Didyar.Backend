@@ -33,7 +33,8 @@ public class VehicleRepository : BaseRepository<Vehicle>, IVehicleRepository
 				P2 = x.P2,
 				P3 = x.P3,
 				P4 = x.P4,
-				VehicleTypeId = x.VehicleTypeId
+				VehicleTypeId = x.VehicleTypeId,
+				DepartmentIds = x.Departments.Select(x => x.DepartmentId).ToList()
 			}).FirstOrDefaultAsync();
 
 		return result;

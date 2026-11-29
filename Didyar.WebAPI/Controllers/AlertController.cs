@@ -56,6 +56,17 @@ public class AlertController : ControllerBase
 	}
 
 	[HttpPost("[action]")]
+	public async Task<List<ItemListDto>> GetItemList()
+	{
+		Guid companyId = HttpContext.GetCompanyId();
+		Guid userId = HttpContext.GetUserId();
+
+		var res = await _alertRepository.GetItemList(companyId, userId);
+
+		return res;
+	}
+
+	[HttpPost("[action]")]
 	public async ValueTask<Guid> Create([FromBody] InsertAlertDto model)
 	{
 		Guid companyId = HttpContext.GetCompanyId();
@@ -65,12 +76,14 @@ public class AlertController : ControllerBase
 			Title = model.Title,
 			Description = model.Description,
 			ApplicationType = model.ApplicationType,
+			SmsTemplateId = model.SmsTemplateId,
 			CompanyId = companyId,
 		};
 
 		alert.Persons = model.PersonIds.Select(x => new AlertPerson()
 		{
-			PersonId = x,
+			PersonId = x == Guid.Empty ? null : x,
+			RecipientType = x == Guid.Empty ? AlertRecipientType.VehicleDriver : AlertRecipientType.Person
 		}).ToList();
 
 		alert.NotificationTypes = model.NotificationTypes.Select(x => new AlertNotificationType()
@@ -81,8 +94,8 @@ public class AlertController : ControllerBase
 		alert.Details = model.Details
 			.SelectMany(detail =>
 				(detail.ItemIds?.Any() == true
-					? detail.ItemIds.Select(x => (Guid?)x)
-					: new[] { (Guid?)null })
+					? detail.ItemIds.Select(x => (string?)x)
+					: new[] { (string?)null })
 				.Select(itemId => new AlertDetail
 				{
 					ItemType = detail.ItemType,
@@ -133,12 +146,14 @@ public class AlertController : ControllerBase
 
 		alert.Title = model.Title;
 		alert.Description = model.Description;
+		alert.SmsTemplateId = model.SmsTemplateId;
 
 
 		await _alertPersonRepository.Entities.Where(x => x.AlertId == model.AlertId).ExecuteDeleteAsync();
 		alert.Persons = model.PersonIds.Select(x => new AlertPerson()
 		{
-			PersonId = x,
+			PersonId = x == Guid.Empty ? null : x,
+			RecipientType = x == Guid.Empty ? AlertRecipientType.VehicleDriver : AlertRecipientType.Person
 		}).ToList();
 
 		await _alertNotificationTypeRepository.Entities.Where(x => x.AlertId == model.AlertId).ExecuteDeleteAsync();
@@ -152,8 +167,8 @@ public class AlertController : ControllerBase
 		alert.Details = model.Details
 			.SelectMany(detail =>
 				(detail.ItemIds?.Any() == true
-					? detail.ItemIds.Select(x => (Guid?)x)
-					: new[] { (Guid?)null })
+					? detail.ItemIds.Select(x => (string?)x)
+					: new[] { (string?)null })
 				.Select(itemId => new AlertDetail
 				{
 					ItemType = detail.ItemType,

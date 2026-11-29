@@ -30,13 +30,14 @@ public class DepartmentRepository : BaseRepository<Department>, IDepartmentRepos
 				Name = x.Name,
 				GateIds = x.Gates.Select(x => x.GateId).ToList(),
 				PersonIds = x.Persons.Select(x => x.PersonId).ToList(),
+				VehicleIds = x.Vehicles.Select(x => x.VehicleId).ToList(),
 				ManagerPersonId = x.ManagerPersonId
 			}).FirstOrDefaultAsync();
 
 		return res;
 	}
 
-	public async ValueTask<List<ItemListDto>> GetItemList(Guid companyId)
+	public async ValueTask<List<DepartmentItemListDto>> GetItemList(Guid companyId)
 	{
 		var parentDepartmentId = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
@@ -44,10 +45,11 @@ public class DepartmentRepository : BaseRepository<Department>, IDepartmentRepos
 		.Where(x => x.CompanyId == companyId && x.DepartmentId != parentDepartmentId)
 		.OrderBy(x => x.ParentId)
 		.ThenBy(x => x.Name)
-			.Select(x => new ItemListDto()
+			.Select(x => new DepartmentItemListDto()
 			{
 				Id = x.DepartmentId,
 				Text = x.Name,
+				ParentId = x.ParentId ?? Guid.Empty
 			})
 			.ToListAsync();
 

@@ -1,0 +1,352 @@
+﻿<Window x:Class="Didyar.Tozin.WindowsApp.Views.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        Title="دیدیار توزین"
+        MinWidth="860"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        FlowDirection="RightToLeft"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <!-- کلیدهای میان‌بر برای اپراتور: F2 تا F5 -->
+    <Window.InputBindings>
+        <KeyBinding Key="F2" Command="{Binding RegisterWeighingCommand}"/>
+        <KeyBinding Key="F3" Command="{Binding CompletedWeighingsCommand}"/>
+        <KeyBinding Key="F4" Command="{Binding PrintSettingsCommand}"/>
+        <KeyBinding Key="F5" Command="{Binding SyncCommand}"/>
+    </Window.InputBindings>
+
+    <!-- اندازه طراحی: 1380x860 — کل محتوا با اندازه پنجره مقیاس می‌شود -->
+    <Grid x:Name="ScaleHost">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+
+        <Border x:Name="RootBorder" Background="{StaticResource BrushBackground}" CornerRadius="12" Margin="12">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="5" Direction="270" Opacity=".25" Color="#0B1220"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="58"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="38"/>
+                </Grid.RowDefinitions>
+
+                <!-- ===== نوار عنوان ===== -->
+                <Border x:Name="TitleBar" Grid.Row="0" Background="{StaticResource BrushDark}"
+                    BorderBrush="{StaticResource BrushAmber}" BorderThickness="0,0,0,2"
+                    CornerRadius="12,12,0,0"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Grid Margin="22,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource BrushAmber}">
+                                <iconPacks:PackIconMaterial Kind="Scale" Width="21" Height="21"
+                                                        Foreground="{StaticResource BrushInk}"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="دیدیار توزین" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Text="سامانه هوشمند مدیریت توزین" FontSize="9" Foreground="#8B95A3" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1" Text="داشبورد اصلی" FontSize="12" Foreground="#9AA5B4"
+                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="کمینه کردن" Click="MinimizeButton_Click">
+                                <iconPacks:PackIconMaterial Kind="WindowMinimize" Width="10" Height="10"/>
+                            </Button>
+                            <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="بزرگ‌نمایی" Click="MaximizeButton_Click">
+                                <iconPacks:PackIconMaterial x:Name="MaximizeIcon" Kind="WindowMaximize" Width="10" Height="10"/>
+                            </Button>
+                            <Button Style="{StaticResource AppTheme.TitleButton}" ToolTip="بستن نرم‌افزار"
+                                Tag="{StaticResource BrushRed}" Click="CloseButton_Click">
+                                <iconPacks:PackIconMaterial Kind="Close" Width="10" Height="10"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ===== محتوا ===== -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="28,24,28,24">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- خوش‌آمدگویی و کاربر -->
+                        <Grid Grid.Row="0" Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="سلام، خوش آمدید" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushInk}"/>
+                                <TextBlock Text="از این بخش می‌توانید فرآیندهای توزین را مدیریت کنید."
+                                       FontSize="12" Foreground="{StaticResource BrushMuted}" Margin="0,7,0,0"/>
+                            </StackPanel>
+
+                            <Border Grid.Column="1" Background="{StaticResource BrushSurface}"
+                                BorderBrush="{StaticResource BrushBorder}" BorderThickness="1"
+                                CornerRadius="10" Padding="12,10">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="40" Height="40" CornerRadius="8" Background="{StaticResource BrushDark}">
+                                        <iconPacks:PackIconMaterial Kind="AccountCircleOutline" Width="22" Height="22"
+                                                                Foreground="{StaticResource BrushAmber}"
+                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Margin="11,0,16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="کاربر جاری" FontSize="9" Foreground="{StaticResource BrushMuted}"/>
+                                        <TextBlock Text="{Binding CurrentUserName}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource BrushInk}" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <Border Width="1" Height="32" Background="{StaticResource BrushBorder}" Margin="0,0,14,0"/>
+                                    <Button Style="{StaticResource AppTheme.SecondaryButton}"
+                                        Command="{Binding LogoutCommand}" ToolTip="خروج از حساب کاربری"
+                                        MinHeight="38" Padding="14,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <iconPacks:PackIconMaterial Kind="Logout" Width="15" Height="15"/>
+                                            <TextBlock Text="خروج از حساب" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- دکمه اصلی ثبت توزین -->
+                        <Button Grid.Row="1" Style="{StaticResource AppTheme.HeroButton}"
+                            Command="{Binding RegisterWeighingCommand}" Margin="0,0,0,26">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="شروع یک فرآیند جدید" FontSize="12" FontWeight="SemiBold" Foreground="#4A3200"/>
+                                        <Border Background="{StaticResource BrushDark}" CornerRadius="5" Padding="7,2" Margin="10,0,0,0">
+                                            <TextBlock Text="F2" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushAmber}" FlowDirection="LeftToRight"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="ثبت توزین" FontSize="28" FontWeight="Bold"
+                                           Foreground="{StaticResource BrushInk}" Margin="0,8,0,0"/>
+                                    <TextBlock Text="ثبت وزن خودرو، تشخیص پلاک و صدور رسید توزین"
+                                           FontSize="12" Foreground="#3A2600" Margin="0,8,0,0"/>
+                                    <Border Background="{StaticResource BrushDark}" CornerRadius="8" Padding="16,10"
+                                        HorizontalAlignment="Right" Margin="0,18,0,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="ورود به بخش توزین" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource BrushAmber}"/>
+                                            <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="15" Height="15"
+                                                                    Foreground="{StaticResource BrushAmber}" Margin="10,0,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <Border Grid.Column="1" Width="120" Height="120" CornerRadius="14"
+                                    Background="{StaticResource BrushDark}" Margin="24,0,6,0">
+                                    <iconPacks:PackIconMaterial Kind="TruckFastOutline" Width="66" Height="66"
+                                                            Foreground="{StaticResource BrushAmber}"
+                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+
+                        <!-- دسترسی سریع -->
+                        <StackPanel Grid.Row="2">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource BrushAmber}"/>
+                                <TextBlock Text="دسترسی سریع" FontSize="15" FontWeight="Bold"
+                                       Foreground="{StaticResource BrushInk}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="سایر بخش‌های نرم‌افزار" FontSize="11" Foreground="{StaticResource BrushMuted}"
+                                       Margin="12,3,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <UniformGrid Columns="3" Rows="1" Margin="0,16,0,0">
+
+                                <!-- توزین‌های انجام‌شده -->
+                                <Button Style="{StaticResource AppTheme.CardButton}" Tag="{StaticResource BrushBlue}"
+                                    Command="{Binding CompletedWeighingsCommand}" Margin="0,0,9,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Border Width="46" Height="46" CornerRadius="10" Background="{StaticResource BrushChip}"
+                                                HorizontalAlignment="Right">
+                                                <iconPacks:PackIconMaterial Kind="ClipboardListOutline" Width="24" Height="24"
+                                                                        Foreground="{StaticResource BrushBlue}"
+                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <Border Background="{StaticResource BrushChip}" CornerRadius="5" Padding="7,3"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                <TextBlock Text="F3" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushMuted}" FlowDirection="LeftToRight"/>
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="توزین‌های انجام‌شده" FontSize="14" FontWeight="Bold"
+                                               Foreground="{StaticResource BrushInk}" Margin="0,16,0,0"/>
+                                        <TextBlock Text="مشاهده سوابق و جستجوی توزین‌ها" FontSize="11"
+                                               Foreground="{StaticResource BrushMuted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                            <TextBlock Text="مشاهده لیست" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushBlue}"/>
+                                            <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="14" Height="14"
+                                                                    Foreground="{StaticResource BrushBlue}" Margin="7,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- تنظیمات چاپ -->
+                                <Button Style="{StaticResource AppTheme.CardButton}" Tag="{StaticResource BrushGreen}"
+                                    Command="{Binding PrintSettingsCommand}" Margin="5,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Border Width="46" Height="46" CornerRadius="10" Background="{StaticResource BrushChip}"
+                                                HorizontalAlignment="Right">
+                                                <iconPacks:PackIconMaterial Kind="PrinterSettings" Width="24" Height="24"
+                                                                        Foreground="{StaticResource BrushGreen}"
+                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <Border Background="{StaticResource BrushChip}" CornerRadius="5" Padding="7,3"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                <TextBlock Text="F4" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushMuted}" FlowDirection="LeftToRight"/>
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="تنظیمات چاپ" FontSize="14" FontWeight="Bold"
+                                               Foreground="{StaticResource BrushInk}" Margin="0,16,0,0"/>
+                                        <TextBlock Text="انتخاب چاپگر و تنظیم قالب رسید" FontSize="11"
+                                               Foreground="{StaticResource BrushMuted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                            <TextBlock Text="مدیریت چاپ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushGreen}"/>
+                                            <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="14" Height="14"
+                                                                    Foreground="{StaticResource BrushGreen}" Margin="7,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- دریافت اطلاعات از سرور -->
+                                <Button Style="{StaticResource AppTheme.CardButton}" Tag="{StaticResource BrushTeal}"
+                                    Command="{Binding SyncCommand}" Margin="9,0,0,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Border Width="46" Height="46" CornerRadius="10" Background="{StaticResource BrushChip}"
+                                                HorizontalAlignment="Right">
+                                                <iconPacks:PackIconMaterial Kind="CloudSyncOutline" Width="24" Height="24"
+                                                                        Foreground="{StaticResource BrushTeal}"
+                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <Border Background="{StaticResource BrushChip}" CornerRadius="5" Padding="7,3"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                <TextBlock Text="F5" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushMuted}" FlowDirection="LeftToRight"/>
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="دریافت اطلاعات از سرور" FontSize="14" FontWeight="Bold"
+                                               Foreground="{StaticResource BrushInk}" Margin="0,16,0,0"/>
+                                        <TextBlock Text="همگام‌سازی اطلاعات با سامانه مرکزی" FontSize="11"
+                                               Foreground="{StaticResource BrushMuted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                            <TextBlock Text="دریافت اطلاعات" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushTeal}"/>
+                                            <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="14" Height="14"
+                                                                    Foreground="{StaticResource BrushTeal}" Margin="7,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <!-- پنل نمایشگر: تاریخ، ساعت و وضعیت -->
+                        <Border Grid.Row="3" Background="{StaticResource BrushDark}" CornerRadius="10"
+                            Padding="18,14" Margin="0,24,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <iconPacks:PackIconMaterial Kind="CalendarClock" Width="26" Height="26"
+                                                        Foreground="{StaticResource BrushAmber}" VerticalAlignment="Center"/>
+
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="تاریخ و ساعت سیستم" FontSize="10" Foreground="#8B95A3"/>
+                                    <TextBlock Text="{Binding CurrentDateText}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#E5E7EB" Margin="0,4,0,0"/>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="2" Text="{Binding CurrentTimeText}" FontFamily="Consolas"
+                                       FontSize="30" FontWeight="Bold" Foreground="{StaticResource BrushAmber}"
+                                       FlowDirection="LeftToRight" VerticalAlignment="Center" Margin="0,0,22,0"/>
+
+                                <!-- وضعیت: سبز = آماده، کهربایی = در حال همگام‌سازی -->
+                                <Border Grid.Column="3" Background="{StaticResource BrushDarkSoft}" CornerRadius="8"
+                                    Padding="14,9" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,0,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{StaticResource BrushLedGreen}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource BrushAmber}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="#D1D5DB"
+                                               Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="آماده به کار"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                            <Setter Property="Text" Value="در حال همگام‌سازی…"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+
+                <!-- ===== نوار پایین ===== -->
+                <Border x:Name="FooterBar" Grid.Row="2" Background="{StaticResource BrushDark}" CornerRadius="0,0,12,12">
+                    <Grid Margin="22,0">
+                        <TextBlock Text="DIDYAR TOZIN  •  VERSION 1.0" FontSize="9" Foreground="#6B7686"
+                               VerticalAlignment="Center" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                        <TextBlock Text="سامانه هوشمند مدیریت توزین خودرو" FontSize="9" Foreground="#6B7686"
+                               VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

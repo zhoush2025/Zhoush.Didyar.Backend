@@ -13,4 +13,5 @@ public class FaceRecognitionListRequestDto : PaginationRequestDto
 	public List<Guid> DepartmentIds { get; set; }
 	public int? FaceRecognitionConfidence { get; set; }
 	public bool ShowOnlyUnknowns { get; set; }
+	public bool ShowDeleted { get; set; } = false;
 }

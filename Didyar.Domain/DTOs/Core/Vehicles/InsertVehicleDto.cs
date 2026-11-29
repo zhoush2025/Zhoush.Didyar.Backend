@@ -21,4 +21,6 @@ public class InsertVehicleDto
 	public Guid? VehicleTypeId { get; set; }
 
 	public InsertBasicDataDto? VehicleTypeInfo { get; set; }
+
+	public List<Guid> DepartmentIds { get; set; }
 }
