@@ -21,6 +21,60 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- دکمه‌ی کوچک «وزن دستی» کنار وضعیت باسکول؛ در حالت دستی کهربایی می‌شود -->
+        <Style x:Key="Weight.ManualToggle" TargetType="Button" BasedOn="{StaticResource AppTheme.TitleButton}">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Background" Value="{StaticResource BrushDarkSoft}"/>
+            <Setter Property="Tag" Value="{StaticResource BrushAmberDark}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsManualWeight}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BrushAmber}"/>
+                    <Setter Property="Foreground" Value="{StaticResource BrushInk}"/>
+                    <Setter Property="Tag" Value="{StaticResource BrushAmberDark}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- کادر ورود وزن دستی: هم‌اندازه و هم‌رنگ عدد وزن باسکول، با خط زیرین کهربایی -->
+        <Style x:Key="Weight.ManualBox" TargetType="TextBox">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="58"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAmber}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource BrushAmber}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource BrushAmber}"/>
+            <Setter Property="SelectionOpacity" Value=".35"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MaxLength" Value="10"/>
+            <Setter Property="MinWidth" Value="220"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border BorderBrush="{StaticResource BrushAmber}" BorderThickness="0,0,0,2">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                <TextBlock x:Name="Placeholder" Text="0" Foreground="#4B5563"
+                                           FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                                           HorizontalAlignment="Right" IsHitTestVisible="False" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <!-- اندازه طراحی: 1380x860 — کل محتوا با اندازه پنجره مقیاس می‌شود -->
@@ -423,24 +477,34 @@
                                                Foreground="White" Margin="10,0,0,0"/>
                                     </StackPanel>
 
-                                    <Border Grid.Column="1" Background="{StaticResource BrushDarkSoft}" CornerRadius="6" Padding="10,5">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
-                                                <Ellipse.Style>
-                                                    <Style TargetType="Ellipse">
-                                                        <Setter Property="Fill" Value="{StaticResource BrushRed}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsScaleConnected}" Value="True">
-                                                                <Setter Property="Fill" Value="{StaticResource BrushLedGreen}"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Ellipse.Style>
-                                            </Ellipse>
-                                            <TextBlock Text="{Binding ScaleStatusText}" FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="#D1D5DB" Margin="7,0,0,0"/>
-                                        </StackPanel>
-                                    </Border>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <!-- دکمه‌ی ثبت دستی وزن (دوباره بزنید تا به باسکول برگردد) -->
+                                        <Button Style="{StaticResource Weight.ManualToggle}"
+                                                Command="{Binding ToggleManualWeightCommand}"
+                                                ToolTip="ثبت دستی وزن (کلیک دوباره: بازگشت به وزن باسکول)"
+                                                Margin="0,0,8,0">
+                                            <iconPacks:PackIconMaterial Kind="PencilOutline" Width="14" Height="14"/>
+                                        </Button>
+
+                                        <Border Background="{StaticResource BrushDarkSoft}" CornerRadius="6" Padding="10,5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="{StaticResource BrushRed}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsScaleConnected}" Value="True">
+                                                                    <Setter Property="Fill" Value="{StaticResource BrushLedGreen}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding ScaleStatusText}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="#D1D5DB" Margin="7,0,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
                                 </Grid>
 
                                 <Border Background="#0B0F14" CornerRadius="8" Padding="18,10" Margin="0,14,0,0">
@@ -450,9 +514,34 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="کیلوگرم" FontSize="12" Foreground="#8B95A3" VerticalAlignment="Bottom" Margin="0,0,0,10"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding WeightText}" FontFamily="Consolas"
-                                               FontSize="58" FontWeight="Bold" Foreground="{StaticResource BrushAmber}"
-                                               FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+
+                                        <!-- وزن باسکول (حالت عادی) یا کادر ورود دستی (حالت دستی) در همان محل و همان اندازه -->
+                                        <Grid Grid.Column="1" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding WeightText}" FontFamily="Consolas"
+                                                   FontSize="58" FontWeight="Bold" Foreground="{StaticResource BrushAmber}"
+                                                   FlowDirection="LeftToRight" HorizontalAlignment="Right">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEditingManualWeight}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+
+                                            <TextBox x:Name="ManualWeightBox" Style="{StaticResource Weight.ManualBox}"
+                                                 Text="{Binding ManualWeightText, UpdateSourceTrigger=PropertyChanged}"
+                                                 Visibility="{Binding IsEditingManualWeight, Converter={StaticResource BoolToVis}}"
+                                                 PreviewTextInput="ManualWeight_PreviewTextInput"
+                                                 PreviewKeyDown="ManualWeight_PreviewKeyDown"
+                                                 DataObject.Pasting="ManualWeight_Pasting">
+                                                <TextBox.InputBindings>
+                                                    <KeyBinding Key="Return" Command="{Binding CommitManualWeightCommand}"/>
+                                                </TextBox.InputBindings>
+                                            </TextBox>
+                                        </Grid>
                                     </Grid>
                                 </Border>
 

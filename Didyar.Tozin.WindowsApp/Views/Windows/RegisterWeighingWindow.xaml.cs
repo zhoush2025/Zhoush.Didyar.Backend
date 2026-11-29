@@ -1,9 +1,12 @@
 ﻿using Didyar.Tozin.WindowsApp.ViewModels;
 using MahApps.Metro.IconPacks;
 using System;
+using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Effects;
+using System.Windows.Threading;
 
 namespace Didyar.Tozin.WindowsApp.Views.Windows;
 
@@ -42,6 +45,19 @@ public partial class RegisterWeighingWindow : Window
 
 		// دریافت ایستگاه‌ها و نوع بار بعد از نمایش پنجره
 		Loaded += async (_, _) => await _viewModel.LoadDataAsync();
+
+		// با فعال‌شدن حالت دستی، فوکوس مستقیم روی کادر وزن می‌رود
+		_viewModel.PropertyChanged += (_, e) =>
+		{
+			if (e.PropertyName == nameof(RegisterWeighingViewModel.IsEditingManualWeight) && _viewModel.IsEditingManualWeight)
+			{
+				Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+				{
+					ManualWeightBox.Focus();
+					ManualWeightBox.SelectAll();
+				}));
+			}
+		};
 
 		SizeChanged += (_, _) => UpdateScale();
 		StateChanged += (_, _) =>
@@ -128,6 +144,66 @@ public partial class RegisterWeighingWindow : Window
 		MaximizeIcon.Kind = WindowState == WindowState.Maximized
 			? PackIconMaterialKind.WindowRestore
 			: PackIconMaterialKind.WindowMaximize;
+	}
+
+	// ───────────── ورودی وزن دستی ─────────────
+
+	/// <summary>فقط رقم (فارسی/عربی/انگلیسی) و نقطه‌ی اعشار پذیرفته می‌شود.</summary>
+	private static string FilterWeightChars(string? text)
+	{
+		if (string.IsNullOrEmpty(text))
+			return string.Empty;
+
+		var sb = new StringBuilder(text.Length);
+		foreach (var c in text)
+		{
+			if (c is >= '0' and <= '9')
+				sb.Append(c);
+			else if (c is >= '\u06F0' and <= '\u06F9')
+				sb.Append((char)('0' + (c - '\u06F0')));
+			else if (c is >= '\u0660' and <= '\u0669')
+				sb.Append((char)('0' + (c - '\u0660')));
+			else if (c is '.' or '\u066B' or '/' or ',')
+				sb.Append('.');
+		}
+		return sb.ToString();
+	}
+
+	private static void InsertWeightText(TextBox tb, string incoming)
+	{
+		var filtered = FilterWeightChars(incoming);
+		if (filtered.Length == 0)
+			return;
+
+		var start = tb.SelectionStart;
+		var text = tb.Text.Remove(start, tb.SelectionLength).Insert(start, filtered);
+
+		// بیش از یک نقطه‌ی اعشار یا طول زیاد مجاز نیست
+		if (text.Length > tb.MaxLength || text.IndexOf('.') != text.LastIndexOf('.'))
+			return;
+
+		tb.Text = text;
+		tb.CaretIndex = start + filtered.Length;
+	}
+
+	private void ManualWeight_PreviewTextInput(object sender, TextCompositionEventArgs e)
+	{
+		e.Handled = true;
+		InsertWeightText((TextBox)sender, e.Text);
+	}
+
+	private void ManualWeight_Pasting(object sender, DataObjectPastingEventArgs e)
+	{
+		e.CancelCommand();
+
+		if (e.DataObject.GetData(DataFormats.UnicodeText) is string pasted)
+			InsertWeightText((TextBox)sender, pasted.Trim());
+	}
+
+	private void ManualWeight_PreviewKeyDown(object sender, KeyEventArgs e)
+	{
+		if (e.Key == Key.Space)
+			e.Handled = true;
 	}
 
 	protected override void OnClosed(EventArgs e)

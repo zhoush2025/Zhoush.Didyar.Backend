@@ -10,6 +10,7 @@ using Didyar.Tozin.WindowsApp.Services.Implementations;
 using Didyar.Tozin.WindowsApp.Services.Interfaces;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text;
 using System.Windows;
 
 namespace Didyar.Tozin.WindowsApp.ViewModels;
@@ -147,7 +148,10 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 	[ObservableProperty] private string _weightText = "---";
 
-	/// <summary>آخرین وزن عددی دریافتی از باسکول (برای ثبت توزین)؛ null یعنی هنوز وزنی نیامده یا ارتباط قطع است.</summary>
+	/// <summary>
+	/// وزن معتبر فعلی برای ثبت توزین: در حالت عادی آخرین وزن باسکول، در حالت دستی عددی که کاربر نوشته.
+	/// null یعنی هنوز وزنی نیامده / ارتباط قطع است / عدد دستی نامعتبر است.
+	/// </summary>
 	[ObservableProperty] private decimal? _currentWeight;
 
 	/// <summary>پیام وضعیت/خطای باسکول (مثلاً پورت پیدا نشد).</summary>
@@ -167,13 +171,131 @@ public partial class RegisterWeighingViewModel : ObservableObject
 			? "پورت سریال تعریف نشده"
 			: $"{SelectedStation.Com}  •  {SelectedStation.BaudRate} bps  •  {SelectedStation.DataBits} bit";
 
+	// ───────────────────────── وزن دستی ─────────────────────────
+
+	/// <summary>آخرین وزن دریافتی از باسکول؛ حتی در حالت دستی نگه داشته می‌شود تا با برگشت به حالت باسکول نمایش داده شود.</summary>
+	private decimal? _lastScaleWeight;
+
+	/// <summary>true یعنی اپراتور وزن را دستی وارد می‌کند و وزن باسکول روی فرم اثری ندارد.</summary>
+	[ObservableProperty] private bool _isManualWeight;
+
+	/// <summary>true فقط وقتی کادر تایپ وزن باز است؛ با Enter بسته می‌شود ولی وزن دستی (IsManualWeight) فعال می‌ماند.</summary>
+	[ObservableProperty] private bool _isEditingManualWeight;
+
+	/// <summary>متن وزن واردشده‌ی دستی؛ فقط رقم و یک نقطه‌ی اعشار.</summary>
+	[ObservableProperty] private string _manualWeightText = string.Empty;
+
+	/// <summary>
+	/// حالت باسکول ← شروع تایپ دستی؛ در حالت دستی (چه در حال تایپ، چه بعد از Enter) ← بازگشت به وزن باسکول.
+	/// </summary>
+	[RelayCommand]
+	private void ToggleManualWeight()
+	{
+		if (IsManualWeight)
+		{
+			IsManualWeight = false;
+			return;
+		}
+
+		IsManualWeight = true;
+		IsEditingManualWeight = true;
+	}
+
+	/// <summary>
+	/// Enter در کادر وزن دستی: وزن همان‌طور که از باسکول نمایش داده می‌شود نشان داده می‌شود و کادر تایپ بسته می‌شود.
+	/// وزن دستی تا زمان بازگشت به باسکول (یا پاک‌کردن فرم) ثابت می‌ماند. اگر کادر خالی/نامعتبر باشد به باسکول برمی‌گردد.
+	/// </summary>
+	[RelayCommand]
+	private void CommitManualWeight()
+	{
+		if (!IsEditingManualWeight)
+			return;
+
+		if (CurrentWeight is { } w)
+		{
+			WeightText = w.ToString("#,##0.###", CultureInfo.InvariantCulture);
+			IsEditingManualWeight = false;
+		}
+		else
+		{
+			IsManualWeight = false;
+		}
+	}
+
+	partial void OnIsManualWeightChanged(bool value)
+	{
+		ManualWeightText = string.Empty;
+
+		if (value)
+		{
+			CurrentWeight = null;
+		}
+		else
+		{
+			IsEditingManualWeight = false;
+			ApplyScaleWeight(_lastScaleWeight);
+		}
+	}
+
+	partial void OnManualWeightTextChanged(string value)
+	{
+		var normalized = NormalizeWeightInput(value);
+		if (normalized != value)
+		{
+			ManualWeightText = normalized; // دوباره همین متد با مقدار تمیز صدا زده می‌شود
+			return;
+		}
+
+		if (!IsEditingManualWeight)
+			return;
+
+		CurrentWeight = decimal.TryParse(
+			normalized, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var w) ? w : null;
+	}
+
+	/// <summary>ارقام فارسی/عربی را انگلیسی می‌کند، فقط یک نقطه‌ی اعشار نگه می‌دارد و باقی کاراکترها را حذف می‌کند.</summary>
+	private static string NormalizeWeightInput(string? input)
+	{
+		if (string.IsNullOrEmpty(input))
+			return string.Empty;
+
+		var sb = new StringBuilder(input.Length);
+		var hasDot = false;
+
+		foreach (var c in input)
+		{
+			if (c is >= '0' and <= '9')
+				sb.Append(c);
+			else if (c is >= '\u06F0' and <= '\u06F9')
+				sb.Append((char)('0' + (c - '\u06F0')));
+			else if (c is >= '\u0660' and <= '\u0669')
+				sb.Append((char)('0' + (c - '\u0660')));
+			else if (c is '.' or '\u066B' or '/' or ',')
+			{
+				if (!hasDot)
+				{
+					sb.Append('.');
+					hasDot = true;
+				}
+			}
+		}
+
+		return sb.ToString();
+	}
+
+	private void ApplyScaleWeight(decimal? weight)
+	{
+		CurrentWeight = weight;
+		WeightText = weight is { } w ? w.ToString("#,##0.###", CultureInfo.InvariantCulture) : "---";
+	}
+
 	partial void OnSelectedStationChanged(StationDto? value) => ConfigureScale(value);
 
 	private void ConfigureScale(StationDto? station)
 	{
 		ScaleLog.Write($"ConfigureScale: station = {station?.Name ?? "null"}, com = {station?.Com ?? "null"}");
 		_scale.Stop();
-		ResetWeight();
+		ResetScaleWeight();
 		IsScaleConnected = false;
 		LastRawData = string.Empty;
 
@@ -202,8 +324,14 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		}
 	}
 
-	private void ResetWeight()
+	/// <summary>وزن باسکول را پاک می‌کند؛ در حالت دستی وزن واردشده‌ی کاربر دست‌نخورده می‌ماند.</summary>
+	private void ResetScaleWeight()
 	{
+		_lastScaleWeight = null;
+
+		if (IsManualWeight)
+			return;
+
 		CurrentWeight = null;
 		WeightText = "---";
 	}
@@ -216,11 +344,11 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 			if (connected)
 			{
-				ScaleMessage = message ?? (CurrentWeight is null ? "در انتظار دریافت وزن از باسکول…" : null);
+				ScaleMessage = message ?? (_lastScaleWeight is null ? "در انتظار دریافت وزن از باسکول…" : null);
 			}
 			else
 			{
-				ResetWeight();
+				ResetScaleWeight();
 				ScaleMessage = message ?? "ارتباط با باسکول برقرار نیست.";
 			}
 		});
@@ -232,11 +360,16 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 			if (reading.Weight is { } weight)
 			{
-				CurrentWeight = weight;
-				WeightText = weight.ToString("#,##0.###", CultureInfo.InvariantCulture);
+				_lastScaleWeight = weight;
+
+				// در حالت دستی، وزن باسکول فقط نگه داشته می‌شود و روی فرم اثری ندارد
+				if (IsManualWeight)
+					return;
+
+				ApplyScaleWeight(weight);
 				ScaleMessage = null;
 			}
-			else if (CurrentWeight is null)
+			else if (!IsManualWeight && CurrentWeight is null)
 			{
 				ScaleMessage = "داده دریافت شد ولی وزن از آن تشخیص داده نشد؛ داده‌ی خام را بررسی کنید.";
 			}
@@ -310,6 +443,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	private void Save()
 	{
 		// TODO: ارسال اطلاعات توزین به سرور (مرحله‌ی بعد)
+		// وزن ثبت‌شده: CurrentWeight (از باسکول یا ورودی دستی؛ IsManualWeight مشخص می‌کند منبعش چیست)
 		_windows.ShowMessage(
 			"ثبت اطلاعات در مرحله‌ی بعد پیاده‌سازی می‌شود.",
 			"ثبت توزین",
@@ -318,7 +452,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 	private bool CanSave() => !IsLoading && SelectedStation is not null;
 
-	/// <summary>پاک‌کردن فرم برای توزین بعدی؛ ایستگاه انتخاب‌شده حفظ می‌شود.</summary>
+	/// <summary>پاک‌کردن فرم برای توزین بعدی؛ ایستگاه انتخاب‌شده حفظ می‌شود و وزن به حالت باسکول برمی‌گردد.</summary>
 	[RelayCommand]
 	private void Clear()
 	{
@@ -337,6 +471,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		IsPaid = false;
 		IsUnpaid = false;
 		AmountText = string.Empty;
+		IsManualWeight = false; // بازگشت به وزن باسکول برای توزین بعدی
 	}
 
 	/// <summary>دیالوگ افزودن نوع بار؛ بعد از ثبت، آیتم جدید به لیست اضافه و خودکار انتخاب می‌شود.</summary>
