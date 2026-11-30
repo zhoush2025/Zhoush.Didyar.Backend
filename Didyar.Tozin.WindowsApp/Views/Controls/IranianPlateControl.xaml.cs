@@ -24,6 +24,28 @@ public partial class IranianPlateControl : UserControl
 	private static readonly Brush TextBlack = Frozen("#000000");
 	private static readonly Brush TextWhite = Frozen("#FFFFFF");
 
+	public static readonly DependencyProperty IsReadOnlyProperty = DependencyProperty.Register(
+	nameof(IsReadOnly), typeof(bool), typeof(IranianPlateControl),
+	new PropertyMetadata(false, (d, _) => ((IranianPlateControl)d).ApplyReadOnly()));
+
+	/// <summary>true یعنی پلاک فقط نمایشی است: ورود، چسباندن و فوکوس غیرفعال می‌شود.</summary>
+	public bool IsReadOnly
+	{
+		get => (bool)GetValue(IsReadOnlyProperty);
+		set => SetValue(IsReadOnlyProperty, value);
+	}
+
+	private void ApplyReadOnly()
+	{
+		foreach (var box in new[] { P1Box, LetterBox, P3Box, P4Box })
+		{
+			box.IsReadOnly = IsReadOnly;
+			box.Focusable = !IsReadOnly;
+			box.IsTabStop = !IsReadOnly;
+			box.Cursor = IsReadOnly ? Cursors.Arrow : null;
+		}
+	}
+
 	private static Brush Frozen(string hex)
 	{
 		var brush = (Brush)new BrushConverter().ConvertFromString(hex)!;
@@ -93,6 +115,8 @@ public partial class IranianPlateControl : UserControl
 	{
 		e.Handled = true;
 
+		if (IsReadOnly) return;
+
 		var tb = (TextBox)sender;
 		var digits = DigitHelper.NormalizeDigits(e.Text); // ارقام فارسی/عربی هم قبول می‌شوند
 		if (digits.Length == 0)
@@ -110,6 +134,8 @@ public partial class IranianPlateControl : UserControl
 	private void Digits_Pasting(object sender, DataObjectPastingEventArgs e)
 	{
 		e.CancelCommand();
+
+		if (IsReadOnly) return;
 
 		if (e.DataObject.GetData(DataFormats.UnicodeText) is not string pasted)
 			return;
@@ -130,6 +156,8 @@ public partial class IranianPlateControl : UserControl
 
 	private void Box_PreviewKeyDown(object sender, KeyEventArgs e)
 	{
+		if (IsReadOnly) { e.Handled = true; return; }
+
 		var tb = (TextBox)sender;
 
 		if (e.Key == Key.Space)
@@ -177,6 +205,8 @@ public partial class IranianPlateControl : UserControl
 	{
 		e.Handled = true;
 
+		if (IsReadOnly) return;
+
 		var letter = NormalizeLetter(e.Text);
 		if (letter is null)
 			return;
@@ -187,6 +217,8 @@ public partial class IranianPlateControl : UserControl
 
 	private void Letter_PreviewKeyDown(object sender, KeyEventArgs e)
 	{
+		if (IsReadOnly) { e.Handled = true; return; }
+
 		switch (e.Key)
 		{
 			case Key.Space:

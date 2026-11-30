@@ -78,7 +78,8 @@ public partial class App : Application
 		windows.Add<RegisterWeighingViewModel, RegisterWeighingWindow>(services); 
 		windows.Add<AddItemDialogViewModel, AddItemDialogWindow>(services);
 		windows.Add<SyncViewModel, SyncWindow>(services);
-		//windows.Add<CompletedWeighingsViewModel, CompletedWeighingsWindow>(services);
+		windows.Add<CompletedWeighingsViewModel, CompletedWeighingsWindow>(services);
+		windows.Add<WeighingDetailsViewModel, WeighingDetailsWindow>(services);
 		//windows.Add<PrintSettingsViewModel, PrintSettingsWindow>(services);
 	}
 

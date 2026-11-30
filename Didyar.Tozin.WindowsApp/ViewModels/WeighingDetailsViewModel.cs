@@ -1,0 +1,108 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Didyar.Tozin.WindowsApp.Models.Enums;
+using Didyar.Tozin.WindowsApp.Services.Interfaces;
+
+namespace Didyar.Tozin.WindowsApp.ViewModels;
+
+/// <summary>دیالوگ «گزارش توزین» برای یک رکورد؛ با <see cref="Configure"/> مقداردهی می‌شود.</summary>
+public partial class WeighingDetailsViewModel : ObservableObject
+{
+	private readonly IWindowService _windows;
+	private readonly IWeighingService _weighings;
+
+	public WeighingDetailsViewModel(IWindowService windows, IWeighingService weighings)
+	{
+		_windows = windows;
+		_weighings = weighings;
+	}
+
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(FinalizeCommand))]
+	[NotifyCanExecuteChangedFor(nameof(CancelWeighingCommand))]
+	private WeighingListItem? _item;
+
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(FinalizeCommand))]
+	[NotifyCanExecuteChangedFor(nameof(CancelWeighingCommand))]
+	private bool _isBusy;
+
+	/// <summary>
+	/// بعد از نهایی‌کردن/لغو موفق (true) View پنجره را می‌بندد؛ نتیجه‌ی true به صفحه‌ی لیست می‌گوید دوباره بارگذاری کند.
+	/// </summary>
+	public event Action<bool>? CloseRequested;
+
+	public void Configure(WeighingListItem item) => Item = item;
+
+	private bool CanAct() => !IsBusy && Item?.IsOpen == true;
+
+	/// <summary>بستن توزین موقت بدون وزن جدید (مثلاً خودرو فقط یک‌بار وزن شده و دیگر برنمی‌گردد).</summary>
+	[RelayCommand(CanExecute = nameof(CanAct))]
+	private async Task FinalizeAsync()
+	{
+		if (Item is not { } item)
+			return;
+
+		var confirmed = _windows.Confirm(
+			$"توزین موقت پلاک {item.PlateDisplay} بدون وزن جدید نهایی شود؟ بعد از این، خودرو از لیست انتظار خارج می‌شود.",
+			"نهایی‌کردن توزین",
+			DialogKind.Question,
+			confirmText: "نهایی‌کردن");
+
+		if (!confirmed)
+			return;
+
+		await RunAsync(() => _weighings.FinalizeAsync(item.Weighing.WeighingId));
+	}
+
+	/// <summary>لغو توزین موقت (مثلاً پلاک اشتباه ثبت شده یا خودرو منصرف شده).</summary>
+	[RelayCommand(CanExecute = nameof(CanAct))]
+	private async Task CancelWeighingAsync()
+	{
+		if (Item is not { } item)
+			return;
+
+		var confirmed = _windows.Confirm(
+			$"توزین موقت پلاک {item.PlateDisplay} لغو شود؟ این کار قابل بازگشت نیست.",
+			"لغو توزین",
+			DialogKind.Warning,
+			confirmText: "لغو توزین");
+
+		if (!confirmed)
+			return;
+
+		await RunAsync(() => _weighings.CancelAsync(item.Weighing.WeighingId));
+	}
+
+	private async Task RunAsync(Func<Task> action)
+	{
+		IsBusy = true;
+		try
+		{
+			await action();
+			CloseRequested?.Invoke(true);
+		}
+		catch (Exception ex)
+		{
+			// مثلاً توزین در همین فاصله از جای دیگر بسته یا لغو شده است
+			_windows.ShowMessage($"عملیات انجام نشد: {ex.Message}", "خطا", DialogKind.Error);
+		}
+		finally
+		{
+			IsBusy = false;
+		}
+	}
+
+	/// <summary>فعلاً فقط جایگاه دکمه است؛ منطق چاپ بعداً همین‌جا اضافه می‌شود.</summary>
+	[RelayCommand]
+	private void Print()
+	{
+		if (Item is null)
+			return;
+
+		_windows.ShowMessage(
+			$"چاپ رسید توزین پلاک {Item.PlateDisplay} در مرحله‌ی بعد اضافه می‌شود.",
+			"چاپ",
+			DialogKind.Info);
+	}
+}

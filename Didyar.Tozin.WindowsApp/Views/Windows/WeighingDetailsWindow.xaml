@@ -1,0 +1,483 @@
+﻿<Window x:Class="Didyar.Tozin.WindowsApp.Views.Windows.WeighingDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:controls="clr-namespace:Didyar.Tozin.WindowsApp.Views.Controls"
+        Title="جزئیات توزین"
+        Width="1040"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FlowDirection="RightToLeft"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="Spec.Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushMuted}"/>
+        </Style>
+        <Style x:Key="Spec.Value" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushInk}"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="Spec.Mono" TargetType="TextBlock" BasedOn="{StaticResource Spec.Value}">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+        <Style x:Key="Spec.HeadText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#9AA5B4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- چیپ نوع وزن -->
+        <Style x:Key="Spec.KindChip" TargetType="Border">
+            <Setter Property="Background" Value="#E5E9EF"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLoaded}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BrushDark}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Spec.KindText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsLoaded}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource BrushAmber}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Spec.DarkChip" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BrushDarkSoft}"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,3"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Width بالا = عرض طراحی؛ در code-behind با مقیاس مانیتور ضرب می‌شود -->
+    <Grid x:Name="ScaleHost">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+
+        <Border Background="{StaticResource BrushBackground}" CornerRadius="12" Margin="18">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity=".3" Color="#0B1220"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- ===== سربرگ (با کشیدن آن پنجره جابه‌جا می‌شود) ===== -->
+                <Border Grid.Row="0" Background="{StaticResource BrushDark}" CornerRadius="12,12,0,0"
+                        Padding="22,14" DataContext="{Binding Item}" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Viewbox Width="190" Height="34" Stretch="Uniform" VerticalAlignment="Center">
+                            <controls:IranianPlateControl IsReadOnly="True"
+                                                          P1="{Binding PlateP1, Mode=OneWay}"
+                                                          P2="{Binding PlateP2, Mode=OneWay}"
+                                                          P3="{Binding PlateP3, Mode=OneWay}"
+                                                          P4="{Binding PlateP4, Mode=OneWay}"/>
+                        </Viewbox>
+
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="گزارش توزین" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock FontSize="11" Foreground="#8B95A3" Margin="0,3,0,0">
+                                <Run Text="{Binding DriverText, Mode=OneWay}"/>
+                                <Run Text="  •  "/>
+                                <Run Text="{Binding CompanyText, Mode=OneWay}"/>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <Border Background="{Binding BadgeBackground}" CornerRadius="5" Padding="12,3" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="Bold"
+                                           Foreground="{Binding BadgeForeground}"/>
+                            </Border>
+                            <TextBlock Text="{Binding DateText}" FontFamily="Consolas" FontSize="11.5" Foreground="#9AA5B4"
+                                       FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="3" Style="{StaticResource AppTheme.TitleButton}" ToolTip="بستن (Esc)"
+                                Tag="{StaticResource BrushRed}" Click="CloseButton_Click" VerticalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="Close" Width="10" Height="10"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- نوار هشدار صنعتی -->
+                <Border Grid.Row="1" Background="{StaticResource HazardBrush}"/>
+
+                <!-- ===== بدنه ===== -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              DataContext="{Binding Item}">
+                    <StackPanel Margin="24,20,24,20">
+
+                        <!-- یادآوری برای توزین موقت -->
+                        <Border Background="#FEF3C7" BorderBrush="#F5D78A" BorderThickness="1" CornerRadius="8"
+                                Padding="16,11" Margin="0,0,0,16"
+                                Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="TimerSand" Width="18" Height="18"
+                                                        Foreground="#B45309" VerticalAlignment="Center"/>
+                                <TextBlock Text="این توزین موقت است و خودرو در لیست انتظار بازگشت قرار دارد. از دکمه‌های پایین می‌توانید آن را بدون وزن جدید نهایی کنید یا لغو کنید."
+                                           FontSize="12" FontWeight="SemiBold" Foreground="#78350F" TextWrapping="Wrap"
+                                           Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- مشخصات ثبت (جدول مشخصات ۵×۲) -->
+                        <Border BorderBrush="#E5E9EF" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                            <UniformGrid Columns="5" Background="#E5E9EF">
+                                <Border Background="White" Margin="0,0,1,1" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="راننده" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding DriverText}" Style="{StaticResource Spec.Value}" ToolTip="{Binding DriverText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,1" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="شرکت" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding CompanyText}" Style="{StaticResource Spec.Value}" ToolTip="{Binding CompanyText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,1" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="نوع وسیله" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding VehicleTypeText}" Style="{StaticResource Spec.Value}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,1" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="شماره قبض" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding ReceiptText}" Style="{StaticResource Spec.Mono}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,0,1" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="سریال" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding SerialText}" Style="{StaticResource Spec.Mono}"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="White" Margin="0,0,1,0" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="وضعیت پرداخت" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding PaymentText}" Style="{StaticResource Spec.Value}"
+                                                   Foreground="{Binding PaymentBrush}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,0" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="مبلغ توزین" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding AmountText}" Style="{StaticResource Spec.Value}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,0" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="اپراتور" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding OperatorText}" Style="{StaticResource Spec.Value}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,0" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="زمان ثبت اولیه" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding CreatedText}" Style="{StaticResource Spec.Mono}" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DateLabel}" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding DateText}" Style="{StaticResource Spec.Mono}" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </Border>
+
+                        <!-- سرتیتر تیره‌ی وزن‌گیری‌ها -->
+                        <Border Background="{StaticResource BrushDark}" CornerRadius="6,6,0,0" Padding="16,10" Margin="0,18,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <iconPacks:PackIconMaterial Kind="ScaleBalance" Width="16" Height="16"
+                                                            Foreground="{StaticResource BrushAmber}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="وزن‌گیری‌ها" FontSize="12.5" FontWeight="Bold" Foreground="White"
+                                               Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource Spec.DarkChip}">
+                                        <TextBlock Text="{Binding WeightSubText}" FontSize="11" Foreground="#D1D5DB"/>
+                                    </Border>
+                                    <Border Style="{StaticResource Spec.DarkChip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding WeightLabel}" FontSize="11" Foreground="#9AA5B4"/>
+                                            <TextBlock Text="{Binding WeightText}" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushAmber}" FlowDirection="LeftToRight" Margin="8,0,0,0"/>
+                                            <TextBlock Text="kg" FontFamily="Consolas" FontSize="10" Foreground="#8B95A3"
+                                                       VerticalAlignment="Bottom" Margin="4,0,0,1" FlowDirection="LeftToRight"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- جدول وزن‌گیری‌ها -->
+                        <Border Background="White" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1,0,1,1"
+                                CornerRadius="0,0,6,6">
+                            <StackPanel>
+                                <Border Background="{StaticResource BrushDarkSoft}" Padding="16,7">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44"/>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="130"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="80"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="#" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="1" Text="نوع وزن" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="2" Text="وزن (kg)" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="3" Text="اختلاف (kg)" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="4" Text="زمان" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="5" Text="ایستگاه" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="6" Text="نوع بار" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="7" Text="روش" Style="{StaticResource Spec.HeadText}"/>
+                                    </Grid>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding PassLines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#EDF0F5" BorderThickness="0,0,0,1" Padding="16,9">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="44"/>
+                                                        <ColumnDefinition Width="80"/>
+                                                        <ColumnDefinition Width="130"/>
+                                                        <ColumnDefinition Width="120"/>
+                                                        <ColumnDefinition Width="160"/>
+                                                        <ColumnDefinition Width="1*"/>
+                                                        <ColumnDefinition Width="1.2*"/>
+                                                        <ColumnDefinition Width="80"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Border Width="26" Height="26" CornerRadius="4" Background="{StaticResource BrushAmber}"
+                                                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Sequence}" FontFamily="Consolas" FontSize="12" FontWeight="Bold"
+                                                                   Foreground="{StaticResource BrushInk}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+
+                                                    <Border Grid.Column="1" Style="{StaticResource Spec.KindChip}">
+                                                        <TextBlock Text="{Binding KindText}" Style="{StaticResource Spec.KindText}"/>
+                                                    </Border>
+
+                                                    <TextBlock Grid.Column="2" Text="{Binding WeightText}" FontFamily="Consolas" FontSize="15" FontWeight="Bold"
+                                                               Foreground="{StaticResource BrushInk}" FlowDirection="LeftToRight"
+                                                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+                                                    <TextBlock Grid.Column="3" Text="{Binding DeltaText}" FontFamily="Consolas" FontSize="13" FontWeight="Bold"
+                                                               Foreground="{Binding DeltaBrush}" FlowDirection="LeftToRight"
+                                                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+                                                    <TextBlock Grid.Column="4" Text="{Binding TimeText}" FontFamily="Consolas" FontSize="11.5"
+                                                               Foreground="{StaticResource BrushMuted}" FlowDirection="LeftToRight"
+                                                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+                                                    <TextBlock Grid.Column="5" Text="{Binding StationName}" FontSize="12"
+                                                               Foreground="{StaticResource BrushInk}" VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+
+                                                    <TextBlock Grid.Column="6" Text="{Binding CargoText}" FontSize="12" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource BrushInk}" VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+
+                                                    <Border Grid.Column="7" Background="{Binding MethodBackground}" CornerRadius="4" Padding="9,2"
+                                                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding MethodText}" FontSize="10.5" FontWeight="Bold"
+                                                                   Foreground="{Binding MethodForeground}"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- بار جابه‌جاشده -->
+                        <Border Background="White" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1"
+                                CornerRadius="6" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Border Background="{StaticResource BrushDarkSoft}" CornerRadius="5,5,0,0" Padding="16,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="TruckFastOutline" Width="14" Height="14"
+                                                                Foreground="{StaticResource BrushAmber}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="بار جابه‌جاشده" Style="{StaticResource Spec.HeadText}"
+                                                   Foreground="White" FontSize="11" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="هنوز بار جابه‌جاشده‌ای ثبت نشده است (حداقل دو وزن‌گیری لازم است)."
+                                           FontSize="11" Foreground="{StaticResource BrushMuted}" TextWrapping="Wrap" Margin="16,14">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding NoSegments}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <ItemsControl ItemsSource="{Binding Segments}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#EDF0F5" BorderThickness="0,0,0,1" Padding="16,9">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="4"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="100"/>
+                                                        <ColumnDefinition Width="140"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="4" CornerRadius="2" Margin="0,2">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{StaticResource BrushBlue}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource BrushGreen}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding CargoText}" FontSize="12.5" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource BrushInk}" TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" Margin="12,0,8,0"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding DirectionText}" FontSize="11"
+                                                               Foreground="{StaticResource BrushMuted}" VerticalAlignment="Center"/>
+                                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding KgText}" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
+                                                                   Foreground="{StaticResource BrushInk}" FlowDirection="LeftToRight"/>
+                                                        <TextBlock Text="kg" FontFamily="Consolas" FontSize="10" Foreground="{StaticResource BrushMuted}"
+                                                                   FlowDirection="LeftToRight" VerticalAlignment="Bottom" Margin="5,0,0,1"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border Background="#FFFBEB" BorderBrush="#F5D78A" BorderThickness="0,1,0,0"
+                                        CornerRadius="0,0,5,5" Padding="16,10"
+                                        Visibility="{Binding HasSegments, Converter={StaticResource BoolToVis}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="جمع وزن بار" FontSize="12" FontWeight="Bold" Foreground="#78350F" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <TextBlock Text="{Binding WeightText}" FontFamily="Consolas" FontSize="16" FontWeight="Bold"
+                                                       Foreground="#B45309" FlowDirection="LeftToRight"/>
+                                            <TextBlock Text="kg" FontFamily="Consolas" FontSize="10" Foreground="#B45309"
+                                                       FlowDirection="LeftToRight" VerticalAlignment="Bottom" Margin="5,0,0,2"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== نوار دکمه‌ها ===== -->
+                <Border Grid.Row="3" Background="{StaticResource BrushSurface}" CornerRadius="0,0,12,12"
+                        BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="24,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding PrintCommand}" MinWidth="140">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="Printer" Width="17" Height="17" VerticalAlignment="Center"/>
+                                    <TextBlock Text="چاپ رسید" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource AppTheme.SecondaryButton}" Click="CloseButton_Click"
+                                    IsCancel="True" Margin="10,0,0,0" MinWidth="110" Content="بستن"/>
+                        </StackPanel>
+
+                        <!-- عملیات فقط برای توزین موقت -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                    Visibility="{Binding Item.IsOpen, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding FinalizeCommand}"
+                                    Background="{StaticResource BrushGreen}" Foreground="White" MinWidth="200"
+                                    ToolTip="توزین را با همین وزن‌های ثبت‌شده ببندد (خودرو دیگر برنمی‌گردد)">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="CheckCircleOutline" Width="17" Height="17" VerticalAlignment="Center"/>
+                                    <TextBlock Text="نهایی‌کردن بدون وزن جدید" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding CancelWeighingCommand}"
+                                    Foreground="{StaticResource BrushRed}" Margin="10,0,0,0" MinWidth="130"
+                                    ToolTip="توزین موقت را لغو می‌کند (قابل بازگشت نیست)">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="CloseCircleOutline" Width="16" Height="16" VerticalAlignment="Center"/>
+                                    <TextBlock Text="لغو توزین" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -106,8 +106,8 @@ public partial class MainViewModel : ObservableObject
 		RefreshPendingCount();
 	}
 
-	//[RelayCommand]
-	//private void CompletedWeighings() => _windows.ShowDialog<CompletedWeighingsViewModel>();
+	[RelayCommand]
+	private void CompletedWeighings() => _windows.ShowDialog<CompletedWeighingsViewModel>();
 
 	//[RelayCommand]
 	//private void PrintSettings() => _windows.ShowDialog<PrintSettingsViewModel>();

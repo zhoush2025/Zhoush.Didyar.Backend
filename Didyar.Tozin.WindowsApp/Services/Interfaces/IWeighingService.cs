@@ -1,4 +1,5 @@
-﻿using Didyar.Tozin.WindowsApp.Models.Weighings;
+﻿using Didyar.Tozin.WindowsApp.Data;
+using Didyar.Tozin.WindowsApp.Models.Weighings;
 
 namespace Didyar.Tozin.WindowsApp.Services.Interfaces;
 
@@ -10,4 +11,6 @@ public interface IWeighingService
 	Task<Weighing> SavePassAsync(Weighing header, WeighingPass pass, bool finalize);
 	Task<Weighing> FinalizeAsync(Guid weighingId);
 	Task CancelAsync(Guid weighingId);
+	Task<List<Weighing>> SearchAsync(WeighingSearchQuery query);
+	Task<WeighingCounts> GetCountsAsync(WeighingSearchQuery query);
 }

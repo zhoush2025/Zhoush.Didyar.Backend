@@ -20,4 +20,10 @@ public class WeighingService : IWeighingService
 	public Task<Weighing> FinalizeAsync(Guid weighingId) => Task.Run(() => _store.Finalize(weighingId));
 
 	public Task CancelAsync(Guid weighingId) => Task.Run(() => _store.Cancel(weighingId));
+
+	public Task<List<Weighing>> SearchAsync(WeighingSearchQuery query) =>
+	Task.Run(() => _store.Search(query));
+
+	public Task<WeighingCounts> GetCountsAsync(WeighingSearchQuery query) =>
+		Task.Run(() => _store.GetCounts(query));
 }

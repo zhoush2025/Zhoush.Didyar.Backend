@@ -4,6 +4,8 @@ using System.Globalization;
 
 namespace Didyar.Tozin.WindowsApp.Data;
 
+public sealed record WeighingCounts(int Open, int Completed, int Cancelled);
+
 public interface ILocalWeighingStore
 {
 	/// <summary>آخرین توزین باز با این پلاک (یا null).</summary>
@@ -22,6 +24,9 @@ public interface ILocalWeighingStore
 	Weighing Finalize(Guid weighingId);
 
 	void Cancel(Guid weighingId);
+
+	List<Weighing> Search(WeighingSearchQuery query);
+	WeighingCounts GetCounts(WeighingSearchQuery query);
 }
 
 public sealed class LocalWeighingStore : ILocalWeighingStore
@@ -57,6 +62,113 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 			LoadPasses(c, weighing);
 
 		return weighing;
+	}
+
+	private static (List<string> Where, List<(string Name, object Value)> Params) BuildFilters(
+	WeighingSearchQuery q, bool includeStatus)
+	{
+		var where = new List<string>();
+		var ps = new List<(string, object)>();
+
+		if (includeStatus && q.Statuses.Count > 0)
+			where.Add($"Status IN ({string.Join(",", q.Statuses.Select(s => (int)s))})");
+
+		if (q.From is { } from)
+		{
+			where.Add("UpdatedAt >= $from");
+			ps.Add(("$from", from.ToUniversalTime().ToString("o")));
+		}
+
+		if (q.ToExclusive is { } to)
+		{
+			where.Add("UpdatedAt < $to");
+			ps.Add(("$to", to.ToUniversalTime().ToString("o")));
+		}
+
+		if (q.Payment is { } pay)
+		{
+			where.Add("PaymentStatus = $pay");
+			ps.Add(("$pay", (int)pay));
+		}
+
+		if (!string.IsNullOrEmpty(q.PlateP1)) { where.Add("PlateP1 LIKE $p1"); ps.Add(("$p1", q.PlateP1 + "%")); }
+		if (!string.IsNullOrEmpty(q.PlateP2)) { where.Add("PlateP2 = $p2"); ps.Add(("$p2", q.PlateP2)); }
+		if (!string.IsNullOrEmpty(q.PlateP3)) { where.Add("PlateP3 LIKE $p3"); ps.Add(("$p3", q.PlateP3 + "%")); }
+		if (!string.IsNullOrEmpty(q.PlateP4)) { where.Add("PlateP4 LIKE $p4"); ps.Add(("$p4", q.PlateP4 + "%")); }
+
+		var tokens = (q.Text ?? string.Empty)
+			.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+		for (var i = 0; i < tokens.Length; i++)
+		{
+			var p = $"$t{i}";
+			where.Add(
+				"(PlateP1 || PlateP2 || PlateP3 || PlateP4 LIKE " + p +
+				" OR DriverName LIKE " + p + " OR CompanyName LIKE " + p +
+				" OR VehicleTypeTitle LIKE " + p + " OR ReceiptNumber LIKE " + p +
+				" OR Serial LIKE " + p + " OR OperatorName LIKE " + p +
+				" OR EXISTS (SELECT 1 FROM WeighingPasses wp WHERE wp.WeighingId = Weighings.WeighingId" +
+				" AND (wp.CargoTypeText LIKE " + p + " OR wp.StationName LIKE " + p + ")))");
+			ps.Add((p, $"%{tokens[i]}%"));
+		}
+
+		return (where, ps);
+	}
+
+	public List<Weighing> Search(WeighingSearchQuery query)
+	{
+		var (where, ps) = BuildFilters(query, includeStatus: true);
+
+		var sql = $"SELECT {HeaderColumns} FROM Weighings"
+			+ (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : string.Empty)
+			+ " ORDER BY UpdatedAt DESC LIMIT $take;";
+
+		using var c = _db.Open();
+		using var cmd = c.Command(sql);
+		foreach (var (name, value) in ps)
+			cmd.P(name, value);
+		cmd.P("$take", query.Take);
+
+		var list = new List<Weighing>();
+		using (var r = cmd.ExecuteReader())
+		{
+			while (r.Read())
+				list.Add(ReadHeader(r));
+		}
+
+		foreach (var w in list)
+			LoadPasses(c, w);
+
+		return list;
+	}
+
+	/// <summary>شمارش هر وضعیت با همه‌ی فیلترهای دیگر (به‌جز خود وضعیت).</summary>
+	public WeighingCounts GetCounts(WeighingSearchQuery query)
+	{
+		var (where, ps) = BuildFilters(query, includeStatus: false);
+
+		var sql = "SELECT Status, COUNT(*) FROM Weighings"
+			+ (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : string.Empty)
+			+ " GROUP BY Status;";
+
+		using var c = _db.Open();
+		using var cmd = c.Command(sql);
+		foreach (var (name, value) in ps)
+			cmd.P(name, value);
+
+		int open = 0, completed = 0, cancelled = 0;
+		using var r = cmd.ExecuteReader();
+		while (r.Read())
+		{
+			var count = r.GetInt32(1);
+			switch ((WeighingStatus)r.GetInt32(0))
+			{
+				case WeighingStatus.Open: open = count; break;
+				case WeighingStatus.Completed: completed = count; break;
+				case WeighingStatus.Cancelled: cancelled = count; break;
+			}
+		}
+		return new WeighingCounts(open, completed, cancelled);
 	}
 
 	public List<Weighing> GetOpenWeighings()
