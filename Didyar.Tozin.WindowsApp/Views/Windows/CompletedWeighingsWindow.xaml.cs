@@ -1,4 +1,5 @@
 ﻿using Didyar.Tozin.WindowsApp.ViewModels;
+using Didyar.Tozin.WindowsApp.Views.Controls;
 using MahApps.Metro.IconPacks;
 using System;
 using System.Windows;
@@ -159,6 +160,14 @@ public partial class CompletedWeighingsWindow : Window
 
 		if (e.Key == Key.Escape)
 		{
+			if (Keyboard.FocusedElement is DependencyObject focused &&
+				FindDatePicker(focused) is { IsDropDownOpen: true } picker)
+			{
+				picker.CloseDropDown();
+				e.Handled = true;
+				return;
+			}
+
 			if (_viewModel.HasSearchText)
 				_viewModel.SearchText = string.Empty;
 			else
@@ -172,6 +181,21 @@ public partial class CompletedWeighingsWindow : Window
 			SearchBox.SelectAll();
 			e.Handled = true;
 		}
+	}
+
+	private static PersianDatePicker? FindDatePicker(DependencyObject? d)
+	{
+		while (d is not null)
+		{
+			if (d is PersianDatePicker picker)
+				return picker;
+
+			d = d is Visual or System.Windows.Media.Media3D.Visual3D
+				? VisualTreeHelper.GetParent(d)
+				: LogicalTreeHelper.GetParent(d);
+		}
+
+		return null;
 	}
 
 	protected override void OnClosed(EventArgs e)

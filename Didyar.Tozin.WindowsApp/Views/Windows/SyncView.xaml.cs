@@ -49,9 +49,17 @@ public partial class SyncWindow : Window
 	/// <summary>وسط ارسال/دریافت بستن پنجره مجاز نیست (ممکن است ارسال نیمه‌کاره بماند).</summary>
 	protected override void OnClosing(CancelEventArgs e)
 	{
-		if (_viewModel.IsBusy)
+		if (_viewModel.IsBusy && !_forceClose)
 			e.Cancel = true;
 
 		base.OnClosing(e);
+	}
+
+	private bool _forceClose;
+
+	public void ForceClose()
+	{
+		_forceClose = true;
+		Close();
 	}
 }

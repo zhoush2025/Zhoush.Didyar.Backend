@@ -10,16 +10,18 @@ public class AuthService : IAuthService
 	private readonly IApiService _api;
 	private readonly AuthSession _session;
 	private readonly ILocalUserStore _localUsers;
+	private readonly IRememberedLoginStore _remembered;
 
-	public AuthService(IApiService api, AuthSession session, ILocalUserStore localUsers)
+	public AuthService(IApiService api, AuthSession session, ILocalUserStore localUsers, IRememberedLoginStore remembered)
 	{
 		_api = api;
 		_session = session;
 		_localUsers = localUsers;
+		_remembered = remembered;
 	}
 
 	public async Task<ApiResponse<LoginResponse>> LoginAsync(
-		string username, string password, CancellationToken ct = default)
+	string username, string password, bool rememberMe = false, CancellationToken ct = default)
 	{
 		var request = new LoginRequest
 		{
@@ -35,6 +37,19 @@ public class AuthService : IAuthService
 		{
 			_session.Set(result.Data, username);
 			await LocalDatabase.SafeWriteAsync(() => _localUsers.SaveUser(username, password, result.Data.UserInfo));
+
+			// «مرا به خاطر بسپار»
+			if (rememberMe && !string.IsNullOrEmpty(result.Data.RefreshToken))
+			{
+				_remembered.Save(new RememberedLogin(username, result.Data.Token, result.Data.RefreshToken, result.Data.UserInfo));
+			}
+			else if (_remembered.Load() is { } old &&
+					 !string.Equals(old.Username, username, StringComparison.OrdinalIgnoreCase))
+			{
+				// کاربر دیگری وارد شده و تیک نزده؛ ذخیره‌ی کاربر قبلی نباید بماند
+				_remembered.Clear();
+			}
+
 			return result;
 		}
 
@@ -64,5 +79,49 @@ public class AuthService : IAuthService
 		}
 	}
 
-	public void Logout() => _session.Clear();
+	public async Task<bool> TryRestoreAsync(CancellationToken ct = default)
+	{
+		var saved = _remembered.Load();
+		if (saved is null)
+			return false;
+
+		var result = await _api.PostAsync<RefreshTokenRequest, RefreshTokenResponse>(
+			"Account/RefreshToken",
+			new RefreshTokenRequest { Token = saved.Token, RefreshToken = saved.RefreshToken },
+			ct);
+
+		if (result.IsSuccess && result.Data is not null && !string.IsNullOrEmpty(result.Data.Token))
+		{
+			// سرور UserInfo نمی‌دهد؛ از اطلاعات ذخیره‌شده استفاده می‌کنیم
+			var login = new LoginResponse
+			{
+				Token = result.Data.Token,
+				RefreshToken = string.IsNullOrEmpty(result.Data.RefreshToken)
+					? saved.RefreshToken
+					: result.Data.RefreshToken,
+				UserInfo = saved.User
+			};
+
+			_session.Set(login, saved.Username);
+			_remembered.Save(new RememberedLogin(saved.Username, login.Token, login.RefreshToken, saved.User));
+			return true;
+		}
+
+		// سرور در دسترس نیست ← ورود آفلاین با همان کاربر ذخیره‌شده
+		if (result.IsNetworkError)
+		{
+			_session.SetOffline(saved.User, saved.Username);
+			return true;
+		}
+
+		// توکن باطل یا منقضی شده ← باید دوباره با رمز وارد شود
+		_remembered.Clear();
+		return false;
+	}
+
+	public void Logout()
+	{
+		_remembered.Clear();
+		_session.Clear();
+	}
 }

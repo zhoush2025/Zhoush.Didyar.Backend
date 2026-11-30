@@ -18,6 +18,20 @@ public class AuthSession
 	/// <summary>با هر تغییر نشست (ورود، ورود آفلاین، خروج) صدا زده می‌شود.</summary>
 	public event Action? Changed;
 
+	/// <summary>وقتی توکن باطل شده و رفرش هم ممکن نیست (از هر ترد ممکن است صدا زده شود).</summary>
+	public event Action? SessionExpired;
+
+	private int _expiredRaised;
+
+	public void RaiseSessionExpired()
+	{
+		// فقط یک‌بار برای هر نشست، حتی اگر چند درخواست هم‌زمان ۴۰۱ بگیرند
+		if (Interlocked.Exchange(ref _expiredRaised, 1) == 1)
+			return;
+
+		SessionExpired?.Invoke();
+	}
+
 	public void Set(LoginResponse login, string username)
 	{
 		Token = login.Token;
@@ -25,7 +39,15 @@ public class AuthSession
 		User = login.UserInfo;
 		Username = username;
 		IsOffline = false;
+
+		Interlocked.Exchange(ref _expiredRaised, 0);
 		Changed?.Invoke();
+	}
+
+	public void UpdateTokens(string token, string refreshToken)
+	{
+		Token = token;
+		RefreshToken = refreshToken;
 	}
 
 	public void SetOffline(UserInfo user, string username)
@@ -35,6 +57,8 @@ public class AuthSession
 		User = user;
 		Username = username;
 		IsOffline = true;
+
+		Interlocked.Exchange(ref _expiredRaised, 0);
 		Changed?.Invoke();
 	}
 
@@ -45,6 +69,8 @@ public class AuthSession
 		User = null;
 		Username = null;
 		IsOffline = false;
+
+		Interlocked.Exchange(ref _expiredRaised, 0);
 		Changed?.Invoke();
 	}
 }

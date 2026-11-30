@@ -11,6 +11,11 @@ public sealed class OpenWeighingItem
 		Weighing = weighing;
 		PlateDisplay = weighing.PlateDisplay;
 
+		PlateP1 = weighing.PlateP1;
+		PlateP2 = weighing.PlateP2;
+		PlateP3 = weighing.PlateP3;
+		PlateP4 = weighing.PlateP4;
+
 		var last = weighing.Passes.MaxBy(p => p.Sequence);
 		var lastText = last is null
 			? "بدون وزن"
@@ -21,6 +26,10 @@ public sealed class OpenWeighingItem
 
 	public Weighing Weighing { get; }
 	public string PlateDisplay { get; }
+	public string PlateP1 { get; }
+	public string PlateP2 { get; }
+	public string PlateP3 { get; }
+	public string PlateP4 { get; }
 	public string Summary { get; }
 
 	private static string Elapsed(DateTime updatedUtc)

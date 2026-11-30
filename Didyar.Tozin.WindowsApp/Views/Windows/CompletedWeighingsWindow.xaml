@@ -281,9 +281,9 @@
 
                                 <Grid>
                                     <TextBox x:Name="SearchBox" Style="{StaticResource Form.TextBox}" Height="44" FontSize="13"
-                                             Padding="46,0,46,0"
+                                             Padding="40,0,40,0"
                                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                             Tag="جستجوی آزاد: راننده، شرکت، شماره قبض، سریال، نوع وسیله، نوع بار، ایستگاه، اپراتور… (چند کلمه = همه‌ی کلمه‌ها)"/>
+                                             Tag="جستجوی راننده، شرکت، شماره قبض، سریال، نوع وسیله، نوع بار، ایستگاه، اپراتور"/>
                                     <iconPacks:PackIconMaterial Kind="Magnify" Width="18" Height="18"
                                                             Foreground="#91A0B5" IsHitTestVisible="False"
                                                             HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"/>
@@ -339,16 +339,12 @@
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="بازه‌ی زمانی (تاریخ شمسی)" Style="{StaticResource Form.Label}"/>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBox Style="{StaticResource Form.TextBox}" Width="124" Height="42"
-                                                 FlowDirection="LeftToRight" FontFamily="Consolas"
-                                                 Text="{Binding FromDateText, UpdateSourceTrigger=PropertyChanged}"
-                                                 Tag="از 1405/01/01"/>
+                                        <controls:PersianDatePicker Width="150" Height="42" Placeholder="از تاریخ"
+                                Text="{Binding FromDateText, UpdateSourceTrigger=PropertyChanged}"/>
                                         <TextBlock Text="تا" FontSize="11" Foreground="{StaticResource BrushMuted}"
-                                                   VerticalAlignment="Center" Margin="10,0"/>
-                                        <TextBox Style="{StaticResource Form.TextBox}" Width="124" Height="42"
-                                                 FlowDirection="LeftToRight" FontFamily="Consolas"
-                                                 Text="{Binding ToDateText, UpdateSourceTrigger=PropertyChanged}"
-                                                 Tag="تا 1405/12/29"/>
+               VerticalAlignment="Center" Margin="10,0"/>
+                                        <controls:PersianDatePicker Width="150" Height="42" Placeholder="تا تاریخ"
+                                Text="{Binding ToDateText, UpdateSourceTrigger=PropertyChanged}"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
                                         <Button Style="{StaticResource Filter.QuickButton}" Content="امروز"
@@ -365,7 +361,7 @@
                                 </StackPanel>
 
                                 <!-- پرداخت -->
-                                <StackPanel Grid.Column="4" MaxWidth="400" HorizontalAlignment="Left">
+                                <!--<StackPanel Grid.Column="4" MaxWidth="400" HorizontalAlignment="Left">
                                     <TextBlock Text="وضعیت پرداخت" Style="{StaticResource Form.Label}"/>
                                     <UniformGrid Columns="3">
                                         <RadioButton Style="{StaticResource Form.Segment}" GroupName="PaymentFilter"
@@ -378,7 +374,7 @@
                                                      Content="پرداخت نشده" Margin="4,0,0,0" Height="42"
                                                      IsChecked="{Binding PayUnpaid, Mode=TwoWay}"/>
                                     </UniformGrid>
-                                </StackPanel>
+                                </StackPanel>-->
                             </Grid>
                         </StackPanel>
                     </Border>

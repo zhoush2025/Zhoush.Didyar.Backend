@@ -28,6 +28,9 @@ public partial class LoginViewModel : ObservableObject
 	[ObservableProperty]
 	private string? _errorMessage;
 
+	[ObservableProperty]
+	private bool _rememberMe;
+
 	/// <summary>بعد از لاگین موفق، View این رویداد را می‌گیرد و پنجره را می‌بندد.</summary>
 	public event Action? LoginSucceeded;
 
@@ -44,7 +47,7 @@ public partial class LoginViewModel : ObservableObject
 
 		try
 		{
-			var result = await _auth.LoginAsync(Username.Trim(), Password);
+			var result = await _auth.LoginAsync(Username.Trim(), Password, RememberMe);
 
 			if (result.IsSuccess)
 				LoginSucceeded?.Invoke();

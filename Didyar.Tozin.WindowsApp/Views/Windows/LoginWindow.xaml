@@ -187,6 +187,41 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Remember Me CheckBox -->
+        <Style x:Key="ModernCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#34435C"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="20" Height="20" CornerRadius="6"
+                                FlowDirection="LeftToRight"
+                                Background="#F7F9FC" BorderBrush="#CBD5E1" BorderThickness="1.5">
+                                                        <Path x:Name="Mark" Data="M4,10 L8,14 L16,5" Stroke="White" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Visibility="Collapsed" Stretch="None"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#2563EB"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#2563EB"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#2563EB"/>
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <!-- کل طراحی داخل Viewbox با اندازه ثابت طراحی (1100x680) -->
@@ -413,13 +448,19 @@
                                 <TextBlock Text="{Binding ErrorMessage}"
                                            Foreground="#DC4545"
                                            FontSize="11"
-                                           Margin="3,12,3,0"
+                                           Margin="3,6,3,0"
                                            TextWrapping="Wrap"/>
 
+                                <CheckBox Style="{StaticResource ModernCheckBox}"
+                                      Content="مرا به خاطر بسپار"
+                                      IsChecked="{Binding RememberMe}"
+                                      HorizontalAlignment="Left"
+                                      Margin="2,6,0,0"/>
+                                
                                 <!-- Login Button -->
                                 <Button Command="{Binding LoginCommand}"
                                         Style="{StaticResource ModernLoginButton}"
-                                        Margin="0,27,0,0"
+                                        Margin="0,12,0,0"
                                         IsDefault="True">
                                     <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft">
                                         <iconPacks:PackIconMaterial Kind="Login" Width="19" Height="19"

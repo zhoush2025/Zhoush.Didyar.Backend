@@ -105,7 +105,7 @@ public partial class SyncViewModel : ObservableObject
 		IsLoggingIn = true;
 		try
 		{
-			var result = await _auth.LoginAsync(username, Password);
+			var result = await _auth.LoginAsync(username, Password, false);
 
 			if (result.IsSuccess && !result.IsFromLocal)
 			{

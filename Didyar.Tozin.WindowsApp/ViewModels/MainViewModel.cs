@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Didyar.Tozin.WindowsApp.Models.Enums;
 using Didyar.Tozin.WindowsApp.Services.Implementations;
 using Didyar.Tozin.WindowsApp.Services.Interfaces;
+using Didyar.Tozin.WindowsApp.Views.Windows;
 using System.Globalization;
 using System.Windows.Threading;
 
@@ -37,6 +38,7 @@ public partial class MainViewModel : ObservableObject
 			: session.User!.FullName;
 
 		_session.Changed += OnSessionChanged;
+		_session.SessionExpired += OnSessionExpired;
 
 		_clockTimer.Tick += (_, _) => UpdateClock();
 		_clockTimer.Start();
@@ -71,6 +73,52 @@ public partial class MainViewModel : ObservableObject
 
 	public bool HasPending => PendingCount > 0;
 
+	private bool _isHandlingExpiry;
+
+	/// <summary>روی ترد پس‌زمینه می‌آید؛ به ترد UI منتقل می‌شود.</summary>
+	private void OnSessionExpired()
+	{
+		System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+		{
+			if (_isHandlingExpiry)
+				return;
+			_isHandlingExpiry = true;
+
+			// پنجره‌های باز (ثبت توزین، همگام‌سازی و ...) بسته می‌شوند تا پیام روی MainWindow بیاید
+			CloseChildWindows();
+
+			_windows.ShowMessage(
+				"نشست شما منقضی شده است. لطفاً دوباره وارد شوید.",
+				"انقضای نشست",
+				DialogKind.Warning);
+
+			_auth.Logout();
+			LogoutRequested?.Invoke();
+		});
+	}
+
+	private static void CloseChildWindows()
+	{
+		var main = System.Windows.Application.Current?.MainWindow;
+
+		foreach (var window in System.Windows.Application.Current!.Windows
+			.OfType<System.Windows.Window>()
+			.Where(w => !ReferenceEquals(w, main))
+			.ToList())
+		{
+			try 
+			{
+				if (window is SyncWindow sync)
+				{
+					sync.ForceClose();
+					continue;
+				}
+
+				window.Close(); 
+			} catch { /* ignore */ }
+		}
+	}
+
 	private void OnSessionChanged() => OnPropertyChanged(nameof(IsOffline));
 
 	private void RefreshPendingCount()
@@ -84,6 +132,7 @@ public partial class MainViewModel : ObservableObject
 	{
 		_clockTimer.Stop();
 		_session.Changed -= OnSessionChanged;
+		_session.SessionExpired -= OnSessionExpired;
 	}
 
 	private void UpdateClock()

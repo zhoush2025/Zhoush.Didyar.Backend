@@ -64,6 +64,7 @@ public partial class App : Application
 		services.AddTransient<IScaleService, SerialScaleService>();
 		services.AddTransient<ISyncService, SyncService>();
 		services.AddTransient<IWeighingService, WeighingService>();
+		services.AddSingleton<IRememberedLoginStore, RememberedLoginStore>();
 
 		// ViewModels + Windows
 		services.AddTransient<LoginViewModel>();
@@ -104,21 +105,34 @@ public partial class App : Application
 				DialogKind.Warning);
 		}
 
+		var autoLogin = false;
+		try
+		{
+			autoLogin = await _host.Services.GetRequiredService<IAuthService>().TryRestoreAsync();
+		}
+		catch
+		{
+		}
+
+
 		while (true)
 		{
-			var loginWindow = _host.Services.GetRequiredService<LoginWindow>();
-			MainWindow = loginWindow;
+			if (!autoLogin)
+			{
+				var loginWindow = _host.Services.GetRequiredService<LoginWindow>();
+				MainWindow = loginWindow;
 
-			if (loginWindow.ShowDialog() != true)
-				break; // کاربر بدون ورود پنجره را بست
+				if (loginWindow.ShowDialog() != true)
+					break; // کاربر بدون ورود پنجره را بست
+			}
+
+			autoLogin = false; // بعد از Logout باید دوباره لاگین کند
 
 			var mainWindow = _host.Services.GetRequiredService<MainWindow>();
 			MainWindow = mainWindow;
 
 			if (mainWindow.ShowDialog() != true)
 				break; // کاربر برنامه را بست (نه Logout)
-
-			// DialogResult == true یعنی Logout ← دوباره به پنجره‌ی ورود
 		}
 
 		Shutdown();

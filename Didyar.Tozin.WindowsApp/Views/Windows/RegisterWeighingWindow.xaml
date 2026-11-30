@@ -278,14 +278,19 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Button Style="{StaticResource Weighing.Chip}"
-                                                    Command="{Binding DataContext.SelectOpenWeighingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}">
+        Command="{Binding DataContext.SelectOpenWeighingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+        CommandParameter="{Binding}">
                                                     <StackPanel>
-                                                        <TextBlock Text="{Binding PlateDisplay}" FontFamily="Consolas" FontSize="15"
-                                                               FontWeight="Bold" Foreground="{StaticResource BrushInk}"
-                                                               FlowDirection="LeftToRight" HorizontalAlignment="Center"/>
+                                                        <Viewbox Width="190" Height="34" Stretch="Uniform" HorizontalAlignment="Center">
+                                                            <controls:IranianPlateControl IsReadOnly="True"
+                                          IsHitTestVisible="False"
+                                          P1="{Binding PlateP1, Mode=OneWay}"
+                                          P2="{Binding PlateP2, Mode=OneWay}"
+                                          P3="{Binding PlateP3, Mode=OneWay}"
+                                          P4="{Binding PlateP4, Mode=OneWay}"/>
+                                                        </Viewbox>
                                                         <TextBlock Text="{Binding Summary}" FontSize="10"
-                                                               Foreground="#92400E" Margin="0,4,0,0"/>
+                   Foreground="#92400E" Margin="0,6,0,0" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
                                             </DataTemplate>

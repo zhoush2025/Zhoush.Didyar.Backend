@@ -6,6 +6,19 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
+		
+		<!-- آیکن فایل exe (در Explorer و نوار وظیفه) -->
+		<ApplicationIcon>Assets\Images\app.ico</ApplicationIcon>
+
+		<!-- نام فایل خروجی: DidyarTozin.exe -->
+		<AssemblyName>DidyarTozin</AssemblyName>
+
+		<!-- مشخصات فایل (Properties ← Details) -->
+		<Product>دیدیار توزین</Product>
+		<Company>Didyar</Company>
+		<Description>سامانه هوشمند مدیریت توزین خودرو</Description>
+		<Version>1.0.0</Version>
+		
 		<InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.Extensions.Configuration.Binder.SourceGeneration</InterceptorsNamespaces>
 	</PropertyGroup>
 
@@ -23,9 +36,11 @@
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
+		<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
 		<PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
 		<PackageReference Include="System.IO.Ports" Version="9.0.0" />
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+		<!--<PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />-->
 	</ItemGroup>
 
 	<ItemGroup>
