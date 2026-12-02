@@ -10,11 +10,13 @@ public partial class WeighingDetailsViewModel : ObservableObject
 {
 	private readonly IWindowService _windows;
 	private readonly IWeighingService _weighings;
+	private readonly IPrintService _print;
 
-	public WeighingDetailsViewModel(IWindowService windows, IWeighingService weighings)
+	public WeighingDetailsViewModel(IWindowService windows, IWeighingService weighings, IPrintService print)
 	{
 		_windows = windows;
 		_weighings = weighings;
+		_print = print;
 	}
 
 	[ObservableProperty]
@@ -95,14 +97,18 @@ public partial class WeighingDetailsViewModel : ObservableObject
 
 	/// <summary>فعلاً فقط جایگاه دکمه است؛ منطق چاپ بعداً همین‌جا اضافه می‌شود.</summary>
 	[RelayCommand]
-	private void Print()
+	private async Task Print()
 	{
 		if (Item is null)
 			return;
 
-		_windows.ShowMessage(
-			$"چاپ رسید توزین پلاک {Item.PlateDisplay} در مرحله‌ی بعد اضافه می‌شود.",
-			"چاپ",
-			DialogKind.Info);
+		try
+		{
+			await _print.PrintAsync(Item.Weighing);
+		}
+		catch (Exception ex)
+		{
+			_windows.ShowMessage($"چاپ انجام نشد: {ex.Message}", "خطا", DialogKind.Error);
+		}
 	}
 }

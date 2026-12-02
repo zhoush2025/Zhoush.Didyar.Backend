@@ -1,0 +1,192 @@
+﻿<Window x:Class="Didyar.Tozin.WindowsApp.Views.Windows.PrintSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        Title="تنظیمات چاپ"
+        Width="640"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FlowDirection="RightToLeft"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <!-- Width بالا = عرض طراحی؛ در code-behind با مقیاس مانیتور ضرب می‌شود -->
+    <Grid x:Name="ScaleHost">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+
+        <Border Background="{StaticResource BrushBackground}" CornerRadius="12" Margin="18">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity=".3" Color="#0B1220"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- ===== سربرگ (با کشیدن آن پنجره جابه‌جا می‌شود) ===== -->
+                <Border Grid.Row="0" Background="{StaticResource BrushDark}" CornerRadius="12,12,0,0"
+                        Padding="22,14" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Width="42" Height="42" CornerRadius="10" Background="{StaticResource BrushAmber}">
+                            <iconPacks:PackIconMaterial Kind="PrinterSettings" Width="24" Height="24"
+                                                    Foreground="{StaticResource BrushInk}"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="تنظیمات چاپ" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="انتخاب چاپگر، تعداد نسخه و ویرایش قالب گزارش" FontSize="10"
+                                       Foreground="#8B95A3" Margin="0,3,0,0"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="2" Style="{StaticResource AppTheme.TitleButton}" ToolTip="بستن"
+                                Tag="{StaticResource BrushRed}" Click="CancelButton_Click" VerticalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="Close" Width="10" Height="10"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- نوار هشدار -->
+                <Border Grid.Row="1" Background="{StaticResource HazardBrush}"/>
+
+                <!-- ===== بدنه ===== -->
+                <StackPanel Grid.Row="2" Margin="24,20,24,22">
+
+                    <!-- ═════ کارت ۱: چاپگر و نسخه ═════ -->
+                    <Border Style="{StaticResource Form.Card}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource BrushAmber}"/>
+                                <TextBlock Text="چاپگر و تعداد نسخه" Style="{StaticResource Form.SectionTitle}" Margin="10,0,0,0"/>
+                            </StackPanel>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="چاپگر" Style="{StaticResource Form.Label}"/>
+                                    <ComboBox Style="{StaticResource Form.ComboBox}"
+                                              ItemsSource="{Binding Printers}"
+                                              SelectedItem="{Binding SelectedPrinter, Mode=TwoWay}"
+                                              Tag="چاپگر پیش‌فرض ویندوز"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="تعداد نسخه" Style="{StaticResource Form.Label}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource Form.AddButton}"
+                                                Command="{Binding DecreaseCopiesCommand}" ToolTip="کم‌کردن">
+                                            <iconPacks:PackIconMaterial Kind="Minus" Width="14" Height="14"/>
+                                        </Button>
+                                        <Border Width="64" Height="42" Margin="8,0" CornerRadius="8"
+                                                Background="#F7F9FC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+                                            <TextBlock Text="{Binding Copies}" FontFamily="Consolas" FontSize="20" FontWeight="Bold"
+                                                       Foreground="{StaticResource BrushInk}" FlowDirection="LeftToRight"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <Button Style="{StaticResource Form.AddButton}"
+                                                Command="{Binding IncreaseCopiesCommand}" ToolTip="اضافه‌کردن">
+                                            <iconPacks:PackIconMaterial Kind="Plus" Width="14" Height="14"/>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="اندازه‌ی کاغذ همان اندازه‌ای است که در Designer روی صفحه‌ی گزارش تنظیم می‌کنید."
+                                       FontSize="11" Foreground="{StaticResource BrushMuted}" TextWrapping="Wrap"
+                                       Margin="2,0,0,12"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ═════ کارت ۲: قالب گزارش ═════ -->
+                    <Border Style="{StaticResource Form.Card}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Border Width="4" Height="20" CornerRadius="2" Background="{StaticResource BrushBlue}"/>
+                                <TextBlock Text="قالب گزارش" Style="{StaticResource Form.SectionTitle}" Margin="10,0,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock Text="مسیر فایل قالب" Style="{StaticResource Form.Label}"/>
+                            <TextBox Style="{StaticResource Form.TextBox}" IsReadOnly="True" FlowDirection="LeftToRight"
+                                     FontSize="11" Text="{Binding TemplatePath, Mode=OneWay}"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,14">
+                                <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding EditTemplateCommand}"
+                                        MinWidth="150" MinHeight="40" Padding="16,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="FileEditOutline" Width="16" Height="16" VerticalAlignment="Center"/>
+                                        <TextBlock Text="ویرایش قالب" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding TestPrintCommand}"
+                                        Margin="10,0,0,0" MinHeight="40" ToolTip="ساخت PDF تستی با آخرین توزین ثبت‌شده">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="FileEyeOutline" Width="16" Height="16" VerticalAlignment="Center"/>
+                                        <TextBlock Text="پیش‌نمایش تست" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding ResetTemplateCommand}"
+                                        Margin="10,0,0,0" MinHeight="40" ToolTip="برگرداندن قالب به حالت پیش‌فرض">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="Restore" Width="16" Height="16" VerticalAlignment="Center"/>
+                                        <TextBlock Text="بازنشانی" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- پیام وضعیت -->
+                            <Border Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="8"
+                                    Padding="12,8" Margin="0,0,0,14"
+                                    Visibility="{Binding HasMessage, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Message}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="#166534" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ===== دکمه‌ها ===== -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveCommand}"
+                                IsDefault="True" MinWidth="130">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="ContentSaveOutline" Width="17" Height="17" VerticalAlignment="Center"/>
+                                <TextBlock Text="ذخیره" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource AppTheme.SecondaryButton}" Click="CancelButton_Click"
+                                IsCancel="True" Margin="10,0,0,0" MinWidth="100" Content="انصراف"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

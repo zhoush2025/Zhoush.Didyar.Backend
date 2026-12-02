@@ -158,8 +158,8 @@ public partial class MainViewModel : ObservableObject
 	[RelayCommand]
 	private void CompletedWeighings() => _windows.ShowDialog<CompletedWeighingsViewModel>();
 
-	//[RelayCommand]
-	//private void PrintSettings() => _windows.ShowDialog<PrintSettingsViewModel>();
+	[RelayCommand]
+	private void PrintSettings() => _windows.ShowDialog<PrintSettingsViewModel>();
 
 	[RelayCommand(CanExecute = nameof(CanRunWhenIdle))]
 	private void Logout()

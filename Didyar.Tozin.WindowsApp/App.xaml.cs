@@ -65,6 +65,8 @@ public partial class App : Application
 		services.AddTransient<ISyncService, SyncService>();
 		services.AddTransient<IWeighingService, WeighingService>();
 		services.AddSingleton<IRememberedLoginStore, RememberedLoginStore>();
+		services.AddSingleton<IPrintSettingsStore, PrintSettingsStore>();
+		services.AddTransient<IPrintService, PrintService>();
 
 		// ViewModels + Windows
 		services.AddTransient<LoginViewModel>();
@@ -81,7 +83,7 @@ public partial class App : Application
 		windows.Add<SyncViewModel, SyncWindow>(services);
 		windows.Add<CompletedWeighingsViewModel, CompletedWeighingsWindow>(services);
 		windows.Add<WeighingDetailsViewModel, WeighingDetailsWindow>(services);
-		//windows.Add<PrintSettingsViewModel, PrintSettingsWindow>(services);
+		windows.Add<PrintSettingsViewModel, PrintSettingsWindow>(services);
 	}
 
 	protected override async void OnStartup(StartupEventArgs e)

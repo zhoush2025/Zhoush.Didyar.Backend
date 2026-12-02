@@ -19,15 +19,17 @@ public partial class CompletedWeighingsViewModel : ObservableObject
 	private readonly IWeighingService _weighings;
 	private readonly IWindowService _windows;
 	private CancellationTokenSource? _reloadCts;
+	private readonly IPrintService _print;
 	private bool _isClosed;
 
 	/// <summary>هنگام پاک‌کردن گروهی فیلترها، فقط یک بار در آخر بارگذاری می‌شود.</summary>
 	private bool _isResetting;
 
-	public CompletedWeighingsViewModel(IWeighingService weighings, IWindowService windows)
+	public CompletedWeighingsViewModel(IWeighingService weighings, IWindowService windows, IPrintService print)
 	{
 		_weighings = weighings;
 		_windows = windows;
+		_print = print;
 	}
 
 	public ObservableCollection<WeighingListItem> Items { get; } = new();
@@ -229,15 +231,19 @@ public partial class CompletedWeighingsViewModel : ObservableObject
 
 	/// <summary>فعلاً فقط جایگاه دکمه است؛ منطق چاپ بعداً همین‌جا اضافه می‌شود.</summary>
 	[RelayCommand]
-	private void Print(WeighingListItem? item)
+	private async Task Print(WeighingListItem? item)
 	{
 		if (item is null)
 			return;
 
-		_windows.ShowMessage(
-			$"چاپ رسید توزین پلاک {item.PlateDisplay} در مرحله‌ی بعد اضافه می‌شود.",
-			"چاپ",
-			DialogKind.Info);
+		try
+		{
+			await _print.PrintAsync(item.Weighing);
+		}
+		catch (Exception ex)
+		{
+			_windows.ShowMessage($"چاپ انجام نشد: {ex.Message}", "خطا", DialogKind.Error);
+		}
 	}
 
 	// ───────────────────────── بارگذاری ─────────────────────────

@@ -104,6 +104,14 @@ public sealed class LocalDatabase
 			RawData       TEXT
 		);
 		CREATE UNIQUE INDEX UX_WeighingPasses_Seq ON WeighingPasses (WeighingId, Sequence);
+		""",
+		// ───── نسخه‌ی ۴: تنظیمات چاپ (یک ردیف) ─────
+		"""
+		CREATE TABLE PrintSettings (
+			Id          INTEGER NOT NULL PRIMARY KEY CHECK (Id = 1),
+			PrinterName TEXT,
+			Copies      INTEGER NOT NULL DEFAULT 1
+		);
 		"""
 	};
 
