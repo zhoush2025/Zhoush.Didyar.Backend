@@ -458,6 +458,13 @@
                         <!-- عملیات فقط برای توزین موقت -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal"
                                     Visibility="{Binding Item.IsOpen, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding EditCommand}"
+                                Margin="0,0,10,0" MinWidth="110">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="PencilOutline" Width="16" Height="16" VerticalAlignment="Center"/>
+                                    <TextBlock Text="ویرایش" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                             <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding FinalizeCommand}"
                                     Background="{StaticResource BrushGreen}" Foreground="White" MinWidth="200"
                                     ToolTip="توزین را با همین وزن‌های ثبت‌شده ببندد (خودرو دیگر برنمی‌گردد)">

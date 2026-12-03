@@ -36,6 +36,8 @@ public partial class RegisterWeighingWindow : Window
 		_viewModel = viewModel;
 		DataContext = viewModel;
 
+		_viewModel.CaptureSnapshot = () => CameraPlayer.CaptureJpegBase64();
+
 		// مقادیر حالت عادی را برای بازگرداندن بعد از Maximize نگه می‌داریم
 		_rootShadow = RootBorder.Effect;
 		_rootMargin = RootBorder.Margin;

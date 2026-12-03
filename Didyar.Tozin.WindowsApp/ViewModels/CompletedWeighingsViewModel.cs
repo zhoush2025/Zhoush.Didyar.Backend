@@ -155,6 +155,19 @@ public partial class CompletedWeighingsViewModel : ObservableObject
 		FilterChanged();
 	}
 
+	/// <summary>ویرایش توزین موقت (فقط برای رکوردهای باز).</summary>
+	[RelayCommand]
+	private void Edit(WeighingListItem? item)
+	{
+		if (item is null || !item.IsOpen)
+			return;
+
+		var changed = _windows.ShowDialog<WeighingEditViewModel>(vm => vm.Configure(item.Weighing));
+
+		if (changed == true)
+			_ = ReloadAsync(0);
+	}
+
 	[RelayCommand]
 	private void ClearFilters()
 	{

@@ -41,6 +41,7 @@ public static class ReportDataBuilder
 		row["PlateP4"] = w.PlateP4;
 		row["PlateDisplay"] = w.PlateDisplay;
 		row["DriverName"] = w.DriverName;
+		row["DriverPhone"] = w.DriverPhone;
 		row["CompanyName"] = w.CompanyName;
 		row["VehicleType"] = w.VehicleTypeTitle ?? string.Empty;
 		row["ReceiptNumber"] = w.ReceiptNumber;
@@ -136,6 +137,7 @@ public static class ReportDataBuilder
 			PlateP3 = "345",
 			PlateP4 = "67",
 			DriverName = "نام راننده",
+			DriverPhone = "09123456789",
 			CompanyName = "نام شرکت",
 			VehicleTypeTitle = "تریلی",
 			ReceiptNumber = "1001",

@@ -1,4 +1,5 @@
 ﻿using LibVLCSharp.Shared;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -245,5 +246,38 @@ public partial class RtspPlayerControl : UserControl
 
 		if (idleMs > (neverGotFrame ? 15000 : 8000))
 			HandleFailure(neverGotFrame ? "تصویری از دوربین دریافت نشد" : "جریان تصویر قطع شد");
+	}
+
+	/// <summary>
+	/// آخرین فریم زنده را JPEG و Base64 می‌کند. اگر تصویر زنده نیست یا فریم کهنه است null.
+	/// فقط روی ترد UI صدا زده شود.
+	/// </summary>
+	public string? CaptureJpegBase64(int quality = 80, int maxAgeMs = 3000)
+	{
+		var session = _session;
+		var bitmap = _bitmap;
+
+		if (!IsPlaying || session is null || bitmap is null)
+			return null;
+
+		if (Environment.TickCount64 - session.LastFrameTick > maxAgeMs)
+			return null;
+
+		try
+		{
+			var frame = bitmap.Clone();
+			frame.Freeze();
+
+			var encoder = new JpegBitmapEncoder { QualityLevel = Math.Clamp(quality, 30, 100) };
+			encoder.Frames.Add(BitmapFrame.Create(frame));
+
+			using var ms = new MemoryStream();
+			encoder.Save(ms);
+			return Convert.ToBase64String(ms.ToArray());
+		}
+		catch
+		{
+			return null; // نگرفتن عکس نباید ثبت توزین را خراب کند
+		}
 	}
 }

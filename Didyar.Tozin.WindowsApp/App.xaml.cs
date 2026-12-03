@@ -84,6 +84,7 @@ public partial class App : Application
 		windows.Add<CompletedWeighingsViewModel, CompletedWeighingsWindow>(services);
 		windows.Add<WeighingDetailsViewModel, WeighingDetailsWindow>(services);
 		windows.Add<PrintSettingsViewModel, PrintSettingsWindow>(services);
+		windows.Add<WeighingEditViewModel, WeighingEditWindow>(services);
 	}
 
 	protected override async void OnStartup(StartupEventArgs e)

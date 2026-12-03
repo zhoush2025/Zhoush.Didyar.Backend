@@ -23,10 +23,16 @@ public interface ILocalWeighingStore
 	/// <summary>بستن توزین باز بدون وزن جدید.</summary>
 	Weighing Finalize(Guid weighingId);
 
+	/// <summary>ویرایش توزین موقت: اطلاعات سطح توزین + وزن‌گیری‌های موجود (اضافه/حذف وزن‌گیری ندارد).</summary>
+	Weighing UpdateOpen(Weighing header, IReadOnlyList<WeighingPass> passes);
+
 	void Cancel(Guid weighingId);
 
 	List<Weighing> Search(WeighingSearchQuery query);
 	WeighingCounts GetCounts(WeighingSearchQuery query);
+
+	/// <summary>تصویر Base64 یک وزن‌گیری (یا null).</summary>
+	string? GetPassImage(Guid passId);
 }
 
 public sealed class LocalWeighingStore : ILocalWeighingStore
@@ -34,7 +40,7 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 	private const string HeaderColumns =
 		"WeighingId, Status, PlateKey, PlateP1, PlateP2, PlateP3, PlateP4, DriverName, CompanyName, " +
 		"VehicleTypeId, VehicleTypeTitle, ReceiptNumber, Serial, AmountToman, PaymentStatus, " +
-		"OperatorName, CreatedAt, UpdatedAt, CompletedAt";
+		"OperatorName, CreatedAt, UpdatedAt, CompletedAt, DriverPhone";
 
 	private readonly LocalDatabase _db;
 
@@ -104,7 +110,7 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 			var p = $"$t{i}";
 			where.Add(
 				"(PlateP1 || PlateP2 || PlateP3 || PlateP4 LIKE " + p +
-				" OR DriverName LIKE " + p + " OR CompanyName LIKE " + p +
+				" OR DriverName LIKE " + p + " OR CompanyName LIKE " + p + " OR DriverPhone LIKE " + p +
 				" OR VehicleTypeTitle LIKE " + p + " OR ReceiptNumber LIKE " + p +
 				" OR Serial LIKE " + p + " OR OperatorName LIKE " + p +
 				" OR EXISTS (SELECT 1 FROM WeighingPasses wp WHERE wp.WeighingId = Weighings.WeighingId" +
@@ -210,7 +216,8 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 	{
 		using var cmd = c.Command("""
 			SELECT PassId, Sequence, Kind, WeightKg, CargoTypeId, CargoTypeText, StationId, StationName,
-			       MeasuredAt, OperatorName, IsManual, RawData
+				   MeasuredAt, OperatorName, IsManual, RawData,
+				   CASE WHEN ImageBase64 IS NULL THEN 0 ELSE 1 END
 			FROM WeighingPasses WHERE WeighingId = $id ORDER BY Sequence;
 			""");
 		cmd.P("$id", weighing.WeighingId.ToString());
@@ -231,7 +238,8 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 				MeasuredAt = ParseDate(r.GetString(8)),
 				OperatorName = r.GetString(9),
 				IsManual = r.GetInt32(10) == 1,
-				RawData = r.IsDBNull(11) ? null : r.GetString(11)
+				RawData = r.IsDBNull(11) ? null : r.GetString(11),
+				HasImage = r.GetInt32(12) == 1
 			});
 		}
 	}
@@ -256,7 +264,8 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 		OperatorName = r.GetString(15),
 		CreatedAt = ParseDate(r.GetString(16)),
 		UpdatedAt = ParseDate(r.GetString(17)),
-		CompletedAt = r.IsDBNull(18) ? null : ParseDate(r.GetString(18))
+		CompletedAt = r.IsDBNull(18) ? null : ParseDate(r.GetString(18)),
+		DriverPhone = r.IsDBNull(19) ? string.Empty : r.GetString(19)
 	};
 
 	private static DateTime ParseDate(string value) =>
@@ -281,10 +290,10 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 
 			using var insert = c.Command("""
 				INSERT INTO Weighings (WeighingId, Status, PlateKey, PlateP1, PlateP2, PlateP3, PlateP4,
-					DriverName, CompanyName, VehicleTypeId, VehicleTypeTitle, ReceiptNumber, Serial,
+					DriverName, DriverPhone, CompanyName, VehicleTypeId, VehicleTypeTitle, ReceiptNumber, Serial,
 					AmountToman, PaymentStatus, OperatorName, CreatedAt, UpdatedAt)
 				VALUES ($id, 0, $key, $p1, $p2, $p3, $p4,
-					$driver, $company, $vtId, $vtTitle, $receipt, $serial,
+					$driver, $phone, $company, $vtId, $vtTitle, $receipt, $serial,
 					$amount, $payment, $operator, $now, $now);
 				""", tx);
 
@@ -304,11 +313,11 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 			{
 				var status = check.P("$id", id.ToString()).ExecuteScalar();
 				if (status is null || Convert.ToInt32(status) != (int)WeighingStatus.Open)
-					throw new InvalidOperationException("این توزین دیگر باز نیست (نهایی یا لغو شده است).");
+					throw new InvalidOperationException("این توزین قابل ویرایش نیست (نهایی یا لغو شده است).");
 			}
 
 			using (var update = c.Command("""
-				UPDATE Weighings SET DriverName = $driver, CompanyName = $company,
+				UPDATE Weighings SET DriverName = $driver, DriverPhone = $phone, CompanyName = $company,
 					VehicleTypeId = $vtId, VehicleTypeTitle = $vtTitle, ReceiptNumber = $receipt, Serial = $serial,
 					AmountToman = $amount, PaymentStatus = $payment, UpdatedAt = $now
 				WHERE WeighingId = $id;
@@ -325,9 +334,9 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 
 		using (var insertPass = c.Command("""
 			INSERT INTO WeighingPasses (PassId, WeighingId, Sequence, Kind, WeightKg, CargoTypeId, CargoTypeText,
-				StationId, StationName, MeasuredAt, OperatorName, IsManual, RawData)
+				StationId, StationName, MeasuredAt, OperatorName, IsManual, RawData, ImageBase64)
 			VALUES ($pid, $id, $seq, $kind, $weight, $cargoId, $cargoText,
-				$stationId, $stationName, $measured, $operator, $manual, $raw);
+				$stationId, $stationName, $measured, $operator, $manual, $raw, $img);
 			""", tx))
 		{
 			insertPass.P("$pid", Guid.NewGuid().ToString())
@@ -343,6 +352,7 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 					  .P("$operator", pass.OperatorName)
 					  .P("$manual", pass.IsManual ? 1 : 0)
 					  .P("$raw", pass.RawData)
+					  .P("$img", pass.ImageBase64)
 					  .ExecuteNonQuery();
 		}
 
@@ -357,6 +367,13 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 		return Load(c, id);
 	}
 
+	public string? GetPassImage(Guid passId)
+	{
+		using var c = _db.Open();
+		using var cmd = c.Command("SELECT ImageBase64 FROM WeighingPasses WHERE PassId = $id;");
+		return cmd.P("$id", passId.ToString()).ExecuteScalar() as string;
+	}
+
 	public Weighing Finalize(Guid weighingId)
 	{
 		using var c = _db.Open();
@@ -368,10 +385,74 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 			"""))
 		{
 			if (cmd.P("$id", weighingId.ToString()).P("$now", now).ExecuteNonQuery() == 0)
-				throw new InvalidOperationException("این توزین دیگر باز نیست (نهایی یا لغو شده است).");
+				throw new InvalidOperationException("این توزین قابل ویرایش نیست (نهایی یا لغو شده است).");
 		}
 
 		return Load(c, weighingId);
+	}
+
+	public Weighing UpdateOpen(Weighing header, IReadOnlyList<WeighingPass> passes)
+	{
+		using var c = _db.Open();
+		using var tx = c.BeginTransaction();
+
+		var id = header.WeighingId.ToString();
+
+		using (var check = c.Command("SELECT Status FROM Weighings WHERE WeighingId = $id;", tx))
+		{
+			var status = check.P("$id", id).ExecuteScalar();
+			if (status is null || Convert.ToInt32(status) != (int)WeighingStatus.Open)
+				throw new InvalidOperationException("این توزین قابل ویرایش نیست (نهایی یا لغو شده است).");
+		}
+
+		// اگر پلاک عوض شده، نباید با توزین باز دیگری هم‌پلاک شود
+		using (var dup = c.Command("""
+		SELECT COUNT(*) FROM Weighings WHERE PlateKey = $k AND Status = 0 AND WeighingId <> $id;
+		""", tx))
+		{
+			if (Convert.ToInt32(dup.P("$k", header.PlateKey).P("$id", id).ExecuteScalar()) > 0)
+				throw new InvalidOperationException("برای این پلاک یک توزین موقت دیگر وجود دارد.");
+		}
+
+		var now = DateTime.UtcNow.ToString("o");
+
+		using (var update = c.Command("""
+		UPDATE Weighings SET PlateKey = $key, PlateP1 = $p1, PlateP2 = $p2, PlateP3 = $p3, PlateP4 = $p4,
+			DriverName = $driver, DriverPhone = $phone, CompanyName = $company,
+			VehicleTypeId = $vtId, VehicleTypeTitle = $vtTitle, ReceiptNumber = $receipt, Serial = $serial,
+			AmountToman = $amount, PaymentStatus = $payment, UpdatedAt = $now
+		WHERE WeighingId = $id;
+		""", tx))
+		{
+			update.P("$id", id).P("$now", now)
+				  .P("$key", header.PlateKey)
+				  .P("$p1", header.PlateP1).P("$p2", header.PlateP2)
+				  .P("$p3", header.PlateP3).P("$p4", header.PlateP4);
+			BindTripFields(update, header);
+			update.ExecuteNonQuery();
+		}
+
+		foreach (var p in passes)
+		{
+			using var cmd = c.Command("""
+			UPDATE WeighingPasses SET Kind = $kind, WeightKg = $weight, CargoTypeId = $cargoId,
+				CargoTypeText = $cargoText, IsManual = $manual, RawData = $raw
+			WHERE PassId = $pid AND WeighingId = $id;
+			""", tx);
+
+			cmd.P("$id", id)
+			   .P("$pid", p.PassId.ToString())
+			   .P("$kind", (int)p.Kind)
+			   .P("$weight", p.WeightKg.ToString(CultureInfo.InvariantCulture))
+			   .P("$cargoId", p.CargoTypeId?.ToString())
+			   .P("$cargoText", p.CargoTypeText)
+			   .P("$manual", p.IsManual ? 1 : 0)
+			   .P("$raw", p.RawData)
+			   .ExecuteNonQuery();
+		}
+
+		tx.Commit();
+		return Load(c, header.WeighingId);
 	}
 
 	public void Cancel(Guid weighingId)
@@ -382,12 +463,13 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 			""");
 
 		if (cmd.P("$id", weighingId.ToString()).P("$now", DateTime.UtcNow.ToString("o")).ExecuteNonQuery() == 0)
-			throw new InvalidOperationException("این توزین دیگر باز نیست (نهایی یا لغو شده است).");
+			throw new InvalidOperationException("این توزین قابل ویرایش نیست (نهایی یا لغو شده است).");
 	}
 
 	/// <summary>فیلدهای سطح توزین که با هر وزن‌گیری ممکن است ویرایش شوند.</summary>
 	private static void BindTripFields(SqliteCommand cmd, Weighing h) =>
 		cmd.P("$driver", h.DriverName)
+		   .P("$phone", h.DriverPhone)
 		   .P("$company", h.CompanyName)
 		   .P("$vtId", h.VehicleTypeId?.ToString())
 		   .P("$vtTitle", h.VehicleTypeTitle)

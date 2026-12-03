@@ -113,6 +113,12 @@ public sealed class LocalDatabase
 			Copies      INTEGER NOT NULL DEFAULT 1
 		);
 		"""
+		,
+		// ───── نسخه‌ی ۵: شماره تماس راننده + تصویر دوربین هر وزن‌گیری ─────
+		"""
+		ALTER TABLE Weighings ADD COLUMN DriverPhone TEXT NOT NULL DEFAULT '';
+		ALTER TABLE WeighingPasses ADD COLUMN ImageBase64 TEXT;
+		"""
 	};
 
 	private readonly string _connectionString;

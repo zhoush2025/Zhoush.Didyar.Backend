@@ -171,6 +171,7 @@ public partial class RegisterWeighingViewModel
 		var amountWasEmpty = string.IsNullOrWhiteSpace(AmountText);
 
 		if (overwrite || string.IsNullOrWhiteSpace(DriverName)) DriverName = w.DriverName;
+		if (overwrite || string.IsNullOrWhiteSpace(DriverPhone)) DriverPhone = w.DriverPhone;
 		if (overwrite || string.IsNullOrWhiteSpace(CompanyName)) CompanyName = w.CompanyName;
 		if (overwrite || string.IsNullOrWhiteSpace(ReceiptNumber)) ReceiptNumber = w.ReceiptNumber;
 		if (overwrite || string.IsNullOrWhiteSpace(Serial)) Serial = w.Serial;
@@ -252,6 +253,37 @@ public partial class RegisterWeighingViewModel
 		SetActive(null);
 	}
 
+	/// <summary>ویرایش یک توزین موقت از نوار انتظار.</summary>
+	[RelayCommand]
+	private Task EditOpenWeighing(OpenWeighingItem? item) =>
+		item is null ? Task.CompletedTask : EditWeighingAsync(item.Weighing);
+
+	/// <summary>ویرایش توزین بازی که فرم به آن وصل است.</summary>
+	[RelayCommand]
+	private Task EditActive() =>
+		ActiveWeighing is { } w ? EditWeighingAsync(w) : Task.CompletedTask;
+
+	private async Task EditWeighingAsync(Weighing weighing)
+	{
+		if (IsSaving)
+			return;
+
+		var id = weighing.WeighingId;
+		var wasActive = ActiveWeighing?.WeighingId == id;
+
+		var ok = _windows.ShowDialog<WeighingEditViewModel>(vm => vm.Configure(weighing));
+		if (ok != true)
+			return;
+
+		await RefreshOpenWeighingsAsync();
+
+		// اگر همین توزین به فرم وصل بود، فرم با اطلاعات جدید دوباره پر شود
+		if (wasActive && OpenWeighings.FirstOrDefault(o => o.Weighing.WeighingId == id) is { } fresh)
+			SelectOpenWeighing(fresh);
+
+		SetNotice("تغییرات توزین موقت ذخیره شد.", isError: false);
+	}
+
 	// ───────────────────────── ثبت ─────────────────────────
 
 	private bool CanSaveWeighing() => !IsLoading && !IsSaving && SelectedStation is not null;
@@ -300,6 +332,7 @@ public partial class RegisterWeighingViewModel
 			PlateP3 = PlateP3,
 			PlateP4 = PlateP4,
 			DriverName = DriverName.Trim(),
+			DriverPhone = DriverPhone.Trim(),
 			CompanyName = CompanyName.Trim(),
 			VehicleTypeId = SelectedVehicleType?.VehicleTypeId,
 			VehicleTypeTitle = SelectedVehicleType?.Title,
@@ -321,7 +354,8 @@ public partial class RegisterWeighingViewModel
 			MeasuredAt = DateTime.UtcNow,
 			OperatorName = OperatorName,
 			IsManual = IsManualWeight,
-			RawData = IsManualWeight || string.IsNullOrEmpty(LastRawData) ? null : LastRawData
+			RawData = IsManualWeight || string.IsNullOrEmpty(LastRawData) ? null : LastRawData,
+			ImageBase64 = CaptureSnapshot?.Invoke()
 		};
 
 		await RunAsync(async () =>
@@ -447,6 +481,7 @@ public partial class RegisterWeighingViewModel
 		PlateP3 = string.Empty;
 		PlateP4 = string.Empty;
 		DriverName = string.Empty;
+		DriverPhone = string.Empty;
 		SelectedVehicleType = null;
 		SelectedCargoType = null;
 		CompanyName = string.Empty;

@@ -154,6 +154,18 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		SelectedStation is null ? "ابتدا ایستگاه را انتخاب کنید"
 		: "برای این ایستگاه دوربینی تعریف نشده است";
 
+	/// <summary>View تنظیمش می‌کند؛ تصویر JPEG/Base64 فریم زنده‌ی دوربین یا null.</summary>
+	public Func<string?>? CaptureSnapshot { get; set; }
+
+	[ObservableProperty] private string _driverPhone = string.Empty;
+
+	partial void OnDriverPhoneChanged(string value)
+	{
+		var normalized = DigitHelper.NormalizeDigits(value); // ارقام فارسی/عربی ← انگلیسی، بقیه حذف
+		if (normalized != value)
+			DriverPhone = normalized;
+	}
+
 	// ───────────────────────── باسکول (سریال پورت) ─────────────────────────
 
 	[ObservableProperty] private string _weightText = "---";

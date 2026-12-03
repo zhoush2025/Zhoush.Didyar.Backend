@@ -28,6 +28,12 @@ public sealed class WeighingPass
 	public string OperatorName { get; set; } = string.Empty;
 	public bool IsManual { get; set; }
 	public string? RawData { get; set; }
+
+	/// <summary>تصویر دوربین در لحظه‌ی ثبت (JPEG به‌صورت Base64). هنگام خواندن لیست پر نمی‌شود؛ از GetPassImage بخوانید.</summary>
+	public string? ImageBase64 { get; set; }
+
+	/// <summary>آیا برای این وزن‌گیری تصویر ذخیره شده است؟</summary>
+	public bool HasImage { get; set; }
 }
 
 /// <summary>وزن بار بین دو وزن‌گیری متوالی.</summary>
@@ -47,6 +53,7 @@ public sealed class Weighing
 	public string PlateP4 { get; set; } = string.Empty;
 
 	public string DriverName { get; set; } = string.Empty;
+	public string DriverPhone { get; set; } = string.Empty;
 	public string CompanyName { get; set; } = string.Empty;
 	public Guid? VehicleTypeId { get; set; }
 	public string? VehicleTypeTitle { get; set; }

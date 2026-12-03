@@ -19,6 +19,11 @@ public class WeighingService : IWeighingService
 
 	public Task<Weighing> FinalizeAsync(Guid weighingId) => Task.Run(() => _store.Finalize(weighingId));
 
+	public Task<Weighing> UpdateOpenAsync(Weighing header, IReadOnlyList<WeighingPass> passes) =>
+	Task.Run(() => _store.UpdateOpen(header, passes));
+
+	public Task<string?> GetPassImageAsync(Guid passId) => Task.Run(() => _store.GetPassImage(passId));
+
 	public Task CancelAsync(Guid weighingId) => Task.Run(() => _store.Cancel(weighingId));
 
 	public Task<List<Weighing>> SearchAsync(WeighingSearchQuery query) =>

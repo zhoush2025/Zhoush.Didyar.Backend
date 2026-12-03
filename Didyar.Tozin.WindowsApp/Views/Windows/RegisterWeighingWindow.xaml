@@ -277,22 +277,32 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Button Style="{StaticResource Weighing.Chip}"
-        Command="{Binding DataContext.SelectOpenWeighingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-        CommandParameter="{Binding}">
-                                                    <StackPanel>
-                                                        <Viewbox Width="190" Height="34" Stretch="Uniform" HorizontalAlignment="Center">
-                                                            <controls:IranianPlateControl IsReadOnly="True"
-                                          IsHitTestVisible="False"
-                                          P1="{Binding PlateP1, Mode=OneWay}"
-                                          P2="{Binding PlateP2, Mode=OneWay}"
-                                          P3="{Binding PlateP3, Mode=OneWay}"
-                                          P4="{Binding PlateP4, Mode=OneWay}"/>
-                                                        </Viewbox>
-                                                        <TextBlock Text="{Binding Summary}" FontSize="10"
-                   Foreground="#92400E" Margin="0,6,0,0" HorizontalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                                                    <Button Style="{StaticResource Weighing.Chip}" Margin="0,0,4,0"
+                                                        Command="{Binding DataContext.SelectOpenWeighingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                        <StackPanel>
+                                                            <Viewbox Width="190" Height="34" Stretch="Uniform" HorizontalAlignment="Center">
+                                                                <controls:IranianPlateControl IsReadOnly="True"
+                                                                    IsHitTestVisible="False"
+                                                                    P1="{Binding PlateP1, Mode=OneWay}"
+                                                                    P2="{Binding PlateP2, Mode=OneWay}"
+                                                                    P3="{Binding PlateP3, Mode=OneWay}"
+                                                                    P4="{Binding PlateP4, Mode=OneWay}"/>
+                                                            </Viewbox>
+                                                            <TextBlock Text="{Binding Summary}" FontSize="10"
+                                                                Foreground="#92400E" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+
+                                                    <Button Style="{StaticResource Weighing.Chip}" Margin="0" Padding="10,0"
+                                                        ToolTip="ویرایش این توزین موقت"
+                                                        Command="{Binding DataContext.EditOpenWeighingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                        <iconPacks:PackIconMaterial Kind="PencilOutline" Width="16" Height="16"
+                                                            Foreground="#B45309" VerticalAlignment="Center"/>
+                                                    </Button>
+                                                </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -336,6 +346,8 @@
                                     <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding CancelActiveCommand}"
                                         MinHeight="34" Padding="12,6" Margin="8,0,0,0" Content="لغو توزین باز"
                                         Foreground="{StaticResource BrushRed}"/>
+                                    <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding EditActiveCommand}"
+                                        MinHeight="34" Padding="12,6" Margin="8,0,0,0" Content="ویرایش توزین باز"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -431,7 +443,9 @@
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
                                                 <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
+
 
                                             <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
                                                 <TextBlock Text="پلاک وسیله نقلیه" Style="{StaticResource Form.Label}"/>
@@ -511,6 +525,13 @@
                                                 <TextBox Style="{StaticResource Form.TextBox}"
                                                      Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}"
                                                      Tag="نام شرکت"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,14">
+                                                <TextBlock Text="شماره تماس راننده" Style="{StaticResource Form.Label}"/>
+                                                <TextBox Style="{StaticResource Form.TextBox}" FlowDirection="LeftToRight" MaxLength="15"
+                                                     Text="{Binding DriverPhone, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="09123456789"/>
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -621,7 +642,7 @@
 
                                 <!-- پخش زنده‌ی RTSP -->
                                 <Border x:Name="CameraHost" Grid.Row="1" Margin="12,0,12,12" Background="#0B0F14" CornerRadius="8" ClipToBounds="True">
-                                    <controls:RtspPlayerControl Source="{Binding CameraUrl}"
+                                    <controls:RtspPlayerControl x:Name="CameraPlayer" Source="{Binding CameraUrl}"
                                                             IdleText="{Binding CameraStatusText}"
                                                             IsPlaying="{Binding IsCameraLive, Mode=OneWayToSource}"/>
                                 </Border>

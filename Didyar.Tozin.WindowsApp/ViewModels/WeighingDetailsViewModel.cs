@@ -76,6 +76,19 @@ public partial class WeighingDetailsViewModel : ObservableObject
 		await RunAsync(() => _weighings.CancelAsync(item.Weighing.WeighingId));
 	}
 
+	[RelayCommand(CanExecute = nameof(CanAct))]
+	private void Edit()
+	{
+		if (Item is not { } item)
+			return;
+
+		var changed = _windows.ShowDialog<WeighingEditViewModel>(vm => vm.Configure(item.Weighing));
+
+		// جزئیات قدیمی شده؛ با true بستن، لیست دوباره بارگذاری می‌شود
+		if (changed == true)
+			CloseRequested?.Invoke(true);
+	}
+
 	private async Task RunAsync(Func<Task> action)
 	{
 		IsBusy = true;
