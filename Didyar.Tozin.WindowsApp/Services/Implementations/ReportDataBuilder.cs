@@ -20,7 +20,7 @@ public static class ReportDataBuilder
 		{
 			"WeighingId", "StatusText",
 			"PlateP1", "PlateP2", "PlateP3", "PlateP4", "PlateDisplay",
-			"DriverName", "CompanyName", "VehicleType", "ReceiptNumber", "Serial",
+			"DriverName", "DriverPhone", "CompanyName", "VehicleType", "ReceiptNumber", "Serial",
 			"AmountToman", "AmountText", "PaymentText", "OperatorName",
 			"CreatedDate", "CreatedDateTime", "CompletedDate", "CompletedDateTime", "PrintDateTime",
 			"PassCount", "TotalNetKg", "TotalNetText", "FirstWeightText", "LastWeightText"

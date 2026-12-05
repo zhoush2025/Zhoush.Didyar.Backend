@@ -161,13 +161,20 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- مشخصات ثبت (جدول مشخصات ۵×۲) -->
+                        <!-- مشخصات ثبت (جدول مشخصات ۶×۲) -->
                         <Border BorderBrush="#E5E9EF" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-                            <UniformGrid Columns="5" Background="#E5E9EF">
+                            <UniformGrid Columns="6" Background="#E5E9EF">
+                                <!-- ردیف ۱ -->
                                 <Border Background="White" Margin="0,0,1,1" Padding="14,10">
                                     <StackPanel>
                                         <TextBlock Text="راننده" Style="{StaticResource Spec.Label}"/>
                                         <TextBlock Text="{Binding DriverText}" Style="{StaticResource Spec.Value}" ToolTip="{Binding DriverText}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0,0,1,1" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="شماره تماس راننده" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding DriverPhoneText}" Style="{StaticResource Spec.Mono}"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Background="White" Margin="0,0,1,1" Padding="14,10">
@@ -195,6 +202,7 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- ردیف ۲ -->
                                 <Border Background="White" Margin="0,0,1,0" Padding="14,10">
                                     <StackPanel>
                                         <TextBlock Text="وضعیت پرداخت" Style="{StaticResource Spec.Label}"/>
@@ -220,10 +228,16 @@
                                         <TextBlock Text="{Binding CreatedText}" Style="{StaticResource Spec.Mono}" FontSize="12"/>
                                     </StackPanel>
                                 </Border>
-                                <Border Background="White" Margin="0" Padding="14,10">
+                                <Border Background="White" Margin="0,0,1,0" Padding="14,10">
                                     <StackPanel>
                                         <TextBlock Text="{Binding DateLabel}" Style="{StaticResource Spec.Label}"/>
                                         <TextBlock Text="{Binding DateText}" Style="{StaticResource Spec.Mono}" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" Margin="0" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="تعداد وزن‌گیری" Style="{StaticResource Spec.Label}"/>
+                                        <TextBlock Text="{Binding WeightSubText}" Style="{StaticResource Spec.Value}"/>
                                     </StackPanel>
                                 </Border>
                             </UniformGrid>
@@ -261,7 +275,7 @@
 
                         <!-- جدول وزن‌گیری‌ها -->
                         <Border Background="White" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1,0,1,1"
-                                CornerRadius="0,0,6,6">
+                                CornerRadius="0,0,6,6" Margin="0">
                             <StackPanel>
                                 <Border Background="{StaticResource BrushDarkSoft}" Padding="16,7">
                                     <Grid>
@@ -274,6 +288,7 @@
                                             <ColumnDefinition Width="1*"/>
                                             <ColumnDefinition Width="1.2*"/>
                                             <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="60"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="#" Style="{StaticResource Spec.HeadText}"/>
                                         <TextBlock Grid.Column="1" Text="نوع وزن" Style="{StaticResource Spec.HeadText}"/>
@@ -283,6 +298,7 @@
                                         <TextBlock Grid.Column="5" Text="ایستگاه" Style="{StaticResource Spec.HeadText}"/>
                                         <TextBlock Grid.Column="6" Text="نوع بار" Style="{StaticResource Spec.HeadText}"/>
                                         <TextBlock Grid.Column="7" Text="روش" Style="{StaticResource Spec.HeadText}"/>
+                                        <TextBlock Grid.Column="8" Text="تصویر" Style="{StaticResource Spec.HeadText}"/>
                                     </Grid>
                                 </Border>
 
@@ -300,6 +316,7 @@
                                                         <ColumnDefinition Width="1*"/>
                                                         <ColumnDefinition Width="1.2*"/>
                                                         <ColumnDefinition Width="80"/>
+                                                        <ColumnDefinition Width="60"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <Border Width="26" Height="26" CornerRadius="4" Background="{StaticResource BrushAmber}"
@@ -338,11 +355,51 @@
                                                         <TextBlock Text="{Binding MethodText}" FontSize="10.5" FontWeight="Bold"
                                                                    Foreground="{Binding MethodForeground}"/>
                                                     </Border>
+
+                                                    <!-- مشاهده تصویر دوربین همین وزن‌گیری -->
+                                                    <Button Grid.Column="8" Style="{StaticResource AppTheme.SecondaryButton}"
+                                                            MinHeight="28" MinWidth="0" Padding="8,3" HorizontalAlignment="Left"
+                                                            VerticalAlignment="Center"
+                                                            IsEnabled="{Binding HasImage}" ToolTip="مشاهده تصویر دوربین"
+                                                            Command="{Binding DataContext.ShowImageCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}">
+                                                        <iconPacks:PackIconMaterial Kind="Camera" Width="14" Height="14"/>
+                                                    </Button>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- تصویر دوربین -->
+                        <Border Background="White" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1"
+                                CornerRadius="6" Margin="0,18,0,0"
+                                Visibility="{Binding DataContext.HasPassImage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <Border Background="{StaticResource BrushDarkSoft}" CornerRadius="5,5,0,0" Padding="16,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="Camera" Width="14" Height="14"
+                                        Foreground="{StaticResource BrushAmber}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding DataContext.ImageCaption, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Style="{StaticResource Spec.HeadText}" Foreground="White" FontSize="11" Margin="8,0,0,0"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="1" Style="{StaticResource AppTheme.TitleButton}" ToolTip="بستن تصویر"
+                Command="{Binding DataContext.HideImageCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                            <iconPacks:PackIconMaterial Kind="Close" Width="10" Height="10"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                                <Image Source="{Binding DataContext.PassImage, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       MaxHeight="420" Stretch="Uniform" Margin="12"/>
                             </StackPanel>
                         </Border>
 

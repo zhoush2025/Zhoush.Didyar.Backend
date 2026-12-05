@@ -283,7 +283,7 @@
                                     <TextBox x:Name="SearchBox" Style="{StaticResource Form.TextBox}" Height="44" FontSize="13"
                                              Padding="40,0,40,0"
                                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                             Tag="جستجوی راننده، شرکت، شماره قبض، سریال، نوع وسیله، نوع بار، ایستگاه، اپراتور"/>
+                                             Tag="جستجوی راننده، شماره تماس، شرکت، شماره قبض، سریال، نوع وسیله، نوع بار، ایستگاه، اپراتور"/>
                                     <iconPacks:PackIconMaterial Kind="Magnify" Width="18" Height="18"
                                                             Foreground="#91A0B5" IsHitTestVisible="False"
                                                             HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"/>
@@ -422,7 +422,7 @@
                                         <ColumnDefinition Width="17"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="2" Text="پلاک" Style="{StaticResource Grid.HeaderText}"/>
-                                    <TextBlock Grid.Column="3" Text="راننده" Style="{StaticResource Grid.HeaderText}"/>
+                                    <TextBlock Grid.Column="3" Text="راننده / تماس" Style="{StaticResource Grid.HeaderText}"/>
                                     <TextBlock Grid.Column="4" Text="شرکت" Style="{StaticResource Grid.HeaderText}"/>
                                     <TextBlock Grid.Column="5" Text="نوع وسیله" Style="{StaticResource Grid.HeaderText}"/>
                                     <TextBlock Grid.Column="6" Text="شماره قبض" Style="{StaticResource Grid.HeaderText}"/>
@@ -487,8 +487,20 @@
                                                                                       P4="{Binding PlateP4, Mode=OneWay}"/>
                                                     </Viewbox>
 
-                                                    <TextBlock Grid.Column="3" Text="{Binding DriverText}" ToolTip="{Binding DriverText}"
-                                                               Style="{StaticResource Grid.Cell}"/>
+                                                    <!-- راننده + شماره تماس + آیکن وجود تصویر -->
+                                                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding DriverText}" ToolTip="{Binding DriverText}"
+                                                                   Style="{StaticResource Grid.Cell}"/>
+                                                        <StackPanel Orientation="Horizontal" Margin="8,2,8,0">
+                                                            <TextBlock Text="{Binding DriverPhoneText}" FontFamily="Consolas" FontSize="11"
+                                                                       Foreground="{StaticResource BrushMuted}" FlowDirection="LeftToRight"/>
+                                                            <iconPacks:PackIconMaterial Kind="Camera" Width="12" Height="12" Margin="8,0,0,0"
+                                                                                        Foreground="{StaticResource BrushAmberDark}" VerticalAlignment="Center"
+                                                                                        ToolTip="برای این توزین تصویر دوربین ذخیره شده است"
+                                                                                        Visibility="{Binding HasImage, Converter={StaticResource BoolToVis}}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+
                                                     <TextBlock Grid.Column="4" Text="{Binding CompanyText}" ToolTip="{Binding CompanyText}"
                                                                Style="{StaticResource Grid.Cell}"/>
                                                     <TextBlock Grid.Column="5" Text="{Binding VehicleTypeText}" ToolTip="{Binding VehicleTypeText}"
@@ -587,7 +599,7 @@
                                 <Grid>
                                     <TextBlock Text="{Binding ResultText}" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{StaticResource BrushInk}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="برای دیدن جزئیات روی ردیف کلیک کنید" FontSize="10"
+                                    <TextBlock Text="برای دیدن جزئیات و تصویر دوربین روی ردیف کلیک کنید" FontSize="10"
                                                Foreground="{StaticResource BrushMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>

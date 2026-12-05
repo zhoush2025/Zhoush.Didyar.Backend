@@ -77,7 +77,8 @@ public class AuthTokenHandler : DelegatingHandler
 		request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
 		request.Headers.Remove("Companyid");
-		request.Headers.Add("Companyid", "61f6d9d9-7590-49db-989f-2548582b091b");
+		//request.Headers.Add("Companyid", "61f6d9d9-7590-49db-989f-2548582b091b");
+		request.Headers.Add("Companyid", _session.User?.CompanyId.ToString());
 	}
 
 	/// <summary>

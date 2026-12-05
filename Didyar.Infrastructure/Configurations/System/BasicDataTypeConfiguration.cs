@@ -25,6 +25,16 @@ public class BasicDataTypeConfiguration : IEntityTypeConfiguration<BasicDataType
 		{
 			new BasicDataType()
 			{
+				BasicDataTypeId = Guid.Parse("7c7281bc-bda9-4296-8f05-1fbaaf18bfb0"),
+				Code = "TozinCompany",
+				Title = "شرکت های مورد استفاده در توزین"
+			}
+		});
+
+		builder.HasData(new List<BasicDataType>()
+		{
+			new BasicDataType()
+			{
 				BasicDataTypeId = Guid.Parse("21248e9d-bbe8-4bde-9306-6806784cef15"),
 				Code = "CargoType",
 				Title = "نوع بار"

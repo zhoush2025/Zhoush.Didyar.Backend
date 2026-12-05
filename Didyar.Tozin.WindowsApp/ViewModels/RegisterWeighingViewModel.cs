@@ -463,6 +463,22 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		}
 	}
 
+	/// <summary>کلید F7: وزن پر.</summary>
+	[RelayCommand]
+	private void SelectLoadedWeight()
+	{
+		IsEmptyWeight = false;
+		IsLoadedWeight = true;
+	}
+
+	/// <summary>کلید F8: وزن خالی.</summary>
+	[RelayCommand]
+	private void SelectEmptyWeight()
+	{
+		IsLoadedWeight = false;
+		IsEmptyWeight = true;
+	}
+
 	/// <summary>پاک‌کردن فرم برای توزین بعدی؛ ایستگاه انتخاب‌شده حفظ می‌شود و وزن به حالت باسکول برمی‌گردد.</summary>
 	[RelayCommand]
 	private void Clear()

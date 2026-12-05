@@ -2,6 +2,8 @@
 using CommunityToolkit.Mvvm.Input;
 using Didyar.Tozin.WindowsApp.Models.Enums;
 using Didyar.Tozin.WindowsApp.Services.Interfaces;
+using System.IO;
+using System.Windows.Media.Imaging;
 
 namespace Didyar.Tozin.WindowsApp.ViewModels;
 
@@ -34,7 +36,73 @@ public partial class WeighingDetailsViewModel : ObservableObject
 	/// </summary>
 	public event Action<bool>? CloseRequested;
 
-	public void Configure(WeighingListItem item) => Item = item;
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasPassImage))]
+	private BitmapSource? _passImage;
+
+	public bool HasPassImage => PassImage is not null;
+
+	[ObservableProperty] private string _imageCaption = string.Empty;
+
+	private Guid? _shownPassId;
+
+	public void Configure(WeighingListItem item)
+	{
+		Item = item;
+		HideImage();   // تصویر فقط با کلیک کاربر نمایش داده می‌شود
+	}
+
+	[RelayCommand]
+	private async Task ShowImageAsync(PassLine? line)
+	{
+		if (line is null || !line.HasImage)
+			return;
+
+		// کلیک دوباره روی همان وزن‌گیری، تصویر را می‌بندد
+		if (_shownPassId == line.PassId && PassImage is not null)
+		{
+			HideImage();
+			return;
+		}
+
+		try
+		{
+			var base64 = await _weighings.GetPassImageAsync(line.PassId);
+			if (string.IsNullOrEmpty(base64))
+			{
+				HideImage();
+				return;
+			}
+
+			PassImage = Decode(base64);
+			_shownPassId = line.PassId;
+			ImageCaption = $"تصویر دوربین — وزن‌گیری شماره {line.Sequence}  ({line.TimeText})";
+		}
+		catch (Exception ex)
+		{
+			_windows.ShowMessage($"نمایش تصویر ممکن نشد: {ex.Message}", "خطا", DialogKind.Error);
+		}
+	}
+
+	[RelayCommand]
+	private void HideImage()
+	{
+		PassImage = null;
+		_shownPassId = null;
+		ImageCaption = string.Empty;
+	}
+
+	private static BitmapImage Decode(string base64)
+	{
+		using var ms = new MemoryStream(Convert.FromBase64String(base64));
+		var bmp = new BitmapImage();
+		bmp.BeginInit();
+		bmp.CacheOption = BitmapCacheOption.OnLoad;   // بعد از بسته‌شدن stream هم معتبر بماند
+		bmp.StreamSource = ms;
+		bmp.EndInit();
+		bmp.Freeze();
+		return bmp;
+	}
 
 	private bool CanAct() => !IsBusy && Item?.IsOpen == true;
 

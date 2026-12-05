@@ -11,7 +11,8 @@ public sealed record PassLine(
 	int Sequence, string KindText, bool IsLoaded, string WeightText,
 	string DeltaText, Brush DeltaBrush, string TimeText,
 	string StationName, string CargoText,
-	string MethodText, Brush MethodBackground, Brush MethodForeground);
+	string MethodText, Brush MethodBackground, Brush MethodForeground,
+	Guid PassId, bool HasImage);
 
 /// <summary>بار جابه‌جاشده بین دو وزن‌گیری متوالی.</summary>
 public sealed record SegmentLine(string CargoText, string DirectionText, string KgText, bool IsLoading);
@@ -65,6 +66,7 @@ public sealed partial class WeighingListItem : ObservableObject
 
 		// ───── اطلاعات متنی ─────
 		DriverText = Or(w.DriverName);
+		DriverPhoneText = Or(w.DriverPhone);
 		CompanyText = Or(w.CompanyName);
 		VehicleTypeText = Or(w.VehicleTypeTitle);
 		ReceiptText = Or(w.ReceiptNumber);
@@ -138,9 +140,13 @@ public sealed partial class WeighingListItem : ObservableObject
 				Or(p.CargoTypeText),
 				p.IsManual ? "دستی" : "باسکول",
 				p.IsManual ? Frozen("#FEF3C7") : Frozen("#E5E9EF"),
-				p.IsManual ? Frozen("#B45309") : Frozen("#475467")));
+				p.IsManual ? Frozen("#B45309") : Frozen("#475467"),
+				p.PassId,
+				p.HasImage));
 		}
 		PassLines = lines;
+
+		HasImage = lines.Any(l => l.HasImage);
 
 		Segments = segments.Select(s => new SegmentLine(
 			string.IsNullOrWhiteSpace(s.CargoText) ? "بدون نوع بار" : s.CargoText,
@@ -190,6 +196,9 @@ public sealed partial class WeighingListItem : ObservableObject
 
 	public bool HasSegments => Segments.Count > 0;
 	public bool NoSegments => Segments.Count == 0;
+
+	public string DriverPhoneText { get; }
+	public bool HasImage { get; }
 
 	private static string Or(string? s) => string.IsNullOrWhiteSpace(s) ? "—" : s.Trim();
 	private static string KindText(WeightKind kind) => kind == WeightKind.Empty ? "خالی" : "پر";

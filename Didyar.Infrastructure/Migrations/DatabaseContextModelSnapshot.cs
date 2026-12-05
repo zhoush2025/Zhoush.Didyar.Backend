@@ -1691,6 +1691,13 @@ namespace Didyar.Infrastructure.Migrations
                         },
                         new
                         {
+                            BasicDataTypeId = new Guid("7c7281bc-bda9-4296-8f05-1fbaaf18bfb0"),
+                            Code = "TozinCompany",
+                            IsDeleted = false,
+                            Title = "شرکت های مورد استفاده در توزین"
+                        },
+                        new
+                        {
                             BasicDataTypeId = new Guid("21248e9d-bbe8-4bde-9306-6806784cef15"),
                             Code = "CargoType",
                             IsDeleted = false,

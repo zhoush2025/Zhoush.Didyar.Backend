@@ -112,6 +112,12 @@
         </Style>
     </Window.Resources>
 
+    <!-- کلیدهای میان‌بر: F7 = وزن پر ، F8 = وزن خالی -->
+    <Window.InputBindings>
+        <KeyBinding Key="F7" Command="{Binding SelectLoadedWeightCommand}"/>
+        <KeyBinding Key="F8" Command="{Binding SelectEmptyWeightCommand}"/>
+    </Window.InputBindings>
+    
     <!-- اندازه طراحی: 1380x860 — کل محتوا با اندازه پنجره مقیاس می‌شود -->
     <Grid x:Name="ScaleHost">
         <Grid.LayoutTransform>
@@ -233,7 +239,7 @@
 
                         <!-- پیام نتیجه‌ی آخرین عملیات -->
                         <Border Grid.Row="2" CornerRadius="8" BorderThickness="1" Padding="14,10" Margin="0,0,0,14"
-                            Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
+                            Visibility="{Binding HasSuccessNotice, Converter={StaticResource BoolToVis}}">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="#DCFCE7"/>
@@ -558,11 +564,30 @@
                                                 <TextBlock Text="نوع وزن" Style="{StaticResource Form.Label}"/>
                                                 <UniformGrid Columns="2">
                                                     <RadioButton Style="{StaticResource Form.Segment}" GroupName="WeightKind"
-                                                             Content="وزن خالی" Margin="0,0,4,0"
-                                                             IsChecked="{Binding IsEmptyWeight, Mode=TwoWay}"/>
+                 Margin="0,0,4,0" ToolTip="کلید میان‌بر: F8"
+                 IsChecked="{Binding IsEmptyWeight, Mode=TwoWay}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="وزن خالی" VerticalAlignment="Center"/>
+                                                            <Border Background="{StaticResource BrushDark}" BorderBrush="#3B4656" BorderThickness="1"
+                    CornerRadius="5" Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="F8" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                           Foreground="{StaticResource BrushAmber}" FlowDirection="LeftToRight"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </RadioButton>
+
                                                     <RadioButton Style="{StaticResource Form.Segment}" GroupName="WeightKind"
-                                                             Content="وزن پر" Margin="4,0,0,0"
-                                                             IsChecked="{Binding IsLoadedWeight, Mode=TwoWay}"/>
+                 Margin="4,0,0,0" ToolTip="کلید میان‌بر: F7"
+                 IsChecked="{Binding IsLoadedWeight, Mode=TwoWay}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="وزن پر" VerticalAlignment="Center"/>
+                                                            <Border Background="{StaticResource BrushDark}" BorderBrush="#3B4656" BorderThickness="1"
+                    CornerRadius="5" Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="F7" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                           Foreground="{StaticResource BrushAmber}" FlowDirection="LeftToRight"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </RadioButton>
                                                 </UniformGrid>
                                             </StackPanel>
 
@@ -754,9 +779,14 @@
                 <Border x:Name="FooterBar" Grid.Row="2" Background="{StaticResource BrushSurface}" CornerRadius="0,0,12,12"
                     BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0">
                     <Grid Margin="24,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveTemporaryCommand}"
-                                MinWidth="150" ToolTip="ثبت این وزن و نگه‌داشتن خودرو در لیست انتظار تا دوباره بیاید">
+            MinWidth="150" ToolTip="ثبت این وزن و نگه‌داشتن خودرو در لیست انتظار تا دوباره بیاید">
                                 <StackPanel Orientation="Horizontal">
                                     <iconPacks:PackIconMaterial Kind="TimerSand" Width="17" Height="17" VerticalAlignment="Center"/>
                                     <TextBlock Text="ثبت موقت" Margin="9,0,0,0" VerticalAlignment="Center"/>
@@ -764,9 +794,9 @@
                             </Button>
 
                             <Button Style="{StaticResource AppTheme.PrimaryButton}" Command="{Binding SaveFinalCommand}"
-                                Background="{StaticResource BrushGreen}" Foreground="White"
-                                MinWidth="150" Margin="10,0,0,0"
-                                ToolTip="ثبت این وزن و بستن توزین (خودرو دیگر برنمی‌گردد)">
+            Background="{StaticResource BrushGreen}" Foreground="White"
+            MinWidth="150" Margin="10,0,0,0"
+            ToolTip="ثبت این وزن و بستن توزین (خودرو دیگر برنمی‌گردد)">
                                 <StackPanel Orientation="Horizontal">
                                     <iconPacks:PackIconMaterial Kind="CheckCircleOutline" Width="17" Height="17" VerticalAlignment="Center"/>
                                     <TextBlock Text="ثبت نهایی" Margin="9,0,0,0" VerticalAlignment="Center"/>
@@ -774,7 +804,7 @@
                             </Button>
 
                             <Button Style="{StaticResource AppTheme.SecondaryButton}" Command="{Binding ClearCommand}"
-                                Margin="10,0,0,0" MinWidth="120">
+            Margin="10,0,0,0" MinWidth="120">
                                 <StackPanel Orientation="Horizontal">
                                     <iconPacks:PackIconMaterial Kind="Eraser" Width="15" Height="15" VerticalAlignment="Center"/>
                                     <TextBlock Text="پاک‌کردن فرم" Margin="8,0,0,0" VerticalAlignment="Center"/>
@@ -782,8 +812,22 @@
                             </Button>
 
                             <Button Style="{StaticResource AppTheme.SecondaryButton}" Click="CloseButton_Click"
-                                IsCancel="True" Margin="10,0,0,0" MinWidth="110" Content="انصراف"/>
+            IsCancel="True" Margin="10,0,0,0" MinWidth="110" Content="انصراف"/>
                         </StackPanel>
+
+                        <!-- خطای ثبت: روبروی دکمه‌ها -->
+                        <Border Grid.Column="1" Background="#FEE2E2" BorderBrush="#FCA5A5" BorderThickness="1"
+            CornerRadius="8" Padding="12,8" Margin="18,10,0,10" VerticalAlignment="Center"
+            ToolTip="{Binding Notice}"
+            Visibility="{Binding HasErrorNotice, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="AlertCircleOutline" Width="18" Height="18"
+                                        Foreground="{StaticResource BrushRed}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Notice}" FontSize="12" FontWeight="SemiBold" Foreground="#991B1B"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40"
+                       Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
                     </Grid>
                 </Border>
             </Grid>

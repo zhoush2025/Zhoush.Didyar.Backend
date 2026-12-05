@@ -53,13 +53,25 @@ public partial class RegisterWeighingViewModel
 	private bool _isSaving;
 
 	/// <summary>پیام نتیجه‌ی آخرین عملیات (موفقیت یا خطا) بالای فرم.</summary>
+	/// <summary>پیام نتیجه‌ی آخرین عملیات (موفقیت یا خطا).</summary>
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HasNotice))]
+	[NotifyPropertyChangedFor(nameof(HasSuccessNotice))]
+	[NotifyPropertyChangedFor(nameof(HasErrorNotice))]
 	private string? _notice;
 
-	[ObservableProperty] private bool _noticeIsError;
+	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasSuccessNotice))]
+	[NotifyPropertyChangedFor(nameof(HasErrorNotice))]
+	private bool _noticeIsError;
 
 	public bool HasNotice => !string.IsNullOrWhiteSpace(Notice);
+
+	/// <summary>پیام موفقیت: بالای فرم نمایش داده می‌شود.</summary>
+	public bool HasSuccessNotice => HasNotice && !NoticeIsError;
+
+	/// <summary>پیام خطا: پایین فرم، کنار دکمه‌ها نمایش داده می‌شود.</summary>
+	public bool HasErrorNotice => HasNotice && NoticeIsError;
 
 	private void SetNotice(string message, bool isError)
 	{
