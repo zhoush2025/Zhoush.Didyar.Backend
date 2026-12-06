@@ -16,4 +16,15 @@ public interface ISyncService
 	Task<SyncOutcome> PullStationsAsync(CancellationToken ct = default);
 	Task<SyncOutcome> PullVehicleTypesAsync(CancellationToken ct = default);
 	Task<SyncOutcome> PullBasicDataAsync(CancellationToken ct = default);
+
+	// ───── توزین‌ها ─────
+	Task<SyncOutcome> PushWeighingsAsync(CancellationToken ct = default);
+	Task<SyncOutcome> PushWeighingImagesAsync(CancellationToken ct = default);
+	Task<SyncOutcome> PullWeighingsAsync(CancellationToken ct = default);
+
+	/// <summary>
+	/// ارسال + تصاویر + دریافت، بی‌صدا و بدون پرتاب خطا (برای اجرای پس‌زمینه). اگر توکن یا اینترنت نباشد فوراً برمی‌گردد.
+	/// تعداد تغییراتی که لازم است UI تازه شود را برمی‌گرداند.
+	/// </summary>
+	Task<int> SyncWeighingsQuietlyAsync(CancellationToken ct = default);
 }

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Didyar.Tozin.WindowsApp.Helpers;
+using Didyar.Tozin.WindowsApp.Models.Common;
 using Didyar.Tozin.WindowsApp.Models.Enums;
 using Didyar.Tozin.WindowsApp.Models.Weighings;
 using Didyar.Tozin.WindowsApp.Services.Interfaces;
@@ -8,6 +9,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Windows.Threading;
 
 namespace Didyar.Tozin.WindowsApp.ViewModels;
 
@@ -15,6 +17,7 @@ namespace Didyar.Tozin.WindowsApp.ViewModels;
 public partial class RegisterWeighingViewModel
 {
 	private readonly IWeighingService _weighings;
+	private readonly ISyncService _sync;
 
 	/// <summary>هنگام پر کردن فرم از روی یک توزین باز، تغییرات پلاک نباید جستجوی خودکار را فعال کنند.</summary>
 	private bool _isApplyingWeighing;
@@ -31,7 +34,7 @@ public partial class RegisterWeighingViewModel
 
 	[ObservableProperty] private bool _hasOpenWeighings;
 	[ObservableProperty] private int _openWeighingCount;
-
+	
 	/// <summary>توزین بازی که وزن جدید به آن اضافه می‌شود؛ null یعنی توزین جدید ساخته می‌شود.</summary>
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(HasActiveWeighing))]
@@ -184,7 +187,7 @@ public partial class RegisterWeighingViewModel
 
 		if (overwrite || string.IsNullOrWhiteSpace(DriverName)) DriverName = w.DriverName;
 		if (overwrite || string.IsNullOrWhiteSpace(DriverPhone)) DriverPhone = w.DriverPhone;
-		if (overwrite || string.IsNullOrWhiteSpace(CompanyName)) CompanyName = w.CompanyName;
+		if (overwrite || SelectedCompany is null) SelectCompanyByName(w.CompanyName, overwrite);
 		if (overwrite || string.IsNullOrWhiteSpace(ReceiptNumber)) ReceiptNumber = w.ReceiptNumber;
 		if (overwrite || string.IsNullOrWhiteSpace(Serial)) Serial = w.Serial;
 
@@ -203,6 +206,30 @@ public partial class RegisterWeighingViewModel
 			IsPaid = w.Payment == PaymentState.Paid;
 			IsUnpaid = w.Payment == PaymentState.Unpaid;
 		}
+	}
+
+	/// <summary>شرکت ثبت‌شده در توزین را در دراپ‌داون انتخاب می‌کند؛ اگر در لیست نبود (داده‌ی قدیمی)، موقتاً به لیست اضافه می‌شود.</summary>
+	private void SelectCompanyByName(string? name, bool overwrite)
+	{
+		name = name?.Trim();
+
+		if (string.IsNullOrEmpty(name))
+		{
+			if (overwrite)
+				SelectedCompany = null;
+			return;
+		}
+
+		var found = Companies.FirstOrDefault(c =>
+			string.Equals(c.Text?.Trim(), name, StringComparison.OrdinalIgnoreCase));
+
+		if (found is null)
+		{
+			found = new BasicDataItem { Id = Guid.Empty, Text = name };
+			Companies.Add(found);
+		}
+
+		SelectedCompany = found;
 	}
 
 	// ───────────────────────── لیست انتظار ─────────────────────────
@@ -225,6 +252,67 @@ public partial class RegisterWeighingViewModel
 		catch (Exception ex)
 		{
 			Debug.WriteLine($"[Weighing] load open list failed: {ex}");
+		}
+	}
+
+	// ───────────────────────── همگام‌سازی زنده با سایر ایستگاه‌ها ─────────────────────────
+
+	
+	private readonly DispatcherTimer _liveTimer = new() { Interval = TimeSpan.FromSeconds(10) };
+	private bool _isLiveSyncing;
+
+	private void StartLiveSync()
+	{
+		if (_liveTimer.IsEnabled || _isClosed)
+			return;
+
+		_liveTimer.Tick += async (_, _) => await LiveSyncAsync();
+		_liveTimer.Start();
+		_ = LiveSyncAsync();
+	}
+
+	/// <summary>ارسال معوقه‌ها و دریافت تغییرات سایر ایستگاه‌ها؛ آفلاین یا بدون توکن بی‌صدا هیچ کاری نمی‌کند.</summary>
+	private async Task LiveSyncAsync()
+	{
+		if (_isLiveSyncing || _isClosed || IsSaving)
+			return;
+
+		_isLiveSyncing = true;
+		try
+		{
+			var changed = await _sync.SyncWeighingsQuietlyAsync();
+			if (changed <= 0 || _isClosed || IsSaving)
+				return;
+
+			await RefreshOpenWeighingsAsync();
+			RefreshActiveFromList();
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"[Weighing] live sync failed: {ex}");
+		}
+		finally
+		{
+			_isLiveSyncing = false;
+		}
+	}
+
+	/// <summary>اگر توزین بازِ متصل به فرم در ایستگاه دیگری تغییر کرد یا بسته شد، فرم با آن هماهنگ می‌شود.</summary>
+	private void RefreshActiveFromList()
+	{
+		if (ActiveWeighing is not { } active)
+			return;
+
+		var fresh = OpenWeighings.FirstOrDefault(o => o.Weighing.WeighingId == active.WeighingId);
+
+		if (fresh is null)
+		{
+			SetActive(null);
+			SetNotice($"توزین باز پلاک {active.PlateDisplay} در ایستگاه دیگری بسته یا لغو شد.", isError: false);
+		}
+		else if (fresh.Weighing.Passes.Count != active.Passes.Count)
+		{
+			SetActive(fresh.Weighing);
 		}
 	}
 
@@ -345,7 +433,7 @@ public partial class RegisterWeighingViewModel
 			PlateP4 = PlateP4,
 			DriverName = DriverName.Trim(),
 			DriverPhone = DriverPhone.Trim(),
-			CompanyName = CompanyName.Trim(),
+			CompanyName = SelectedCompany?.Text?.Trim() ?? string.Empty,
 			VehicleTypeId = SelectedVehicleType?.VehicleTypeId,
 			VehicleTypeTitle = SelectedVehicleType?.Title,
 			ReceiptNumber = ReceiptNumber.Trim(),
@@ -496,7 +584,7 @@ public partial class RegisterWeighingViewModel
 		DriverPhone = string.Empty;
 		SelectedVehicleType = null;
 		SelectedCargoType = null;
-		CompanyName = string.Empty;
+		SelectedCompany = null;
 		IsEmptyWeight = false;
 		IsLoadedWeight = false;
 		IsPaid = false;

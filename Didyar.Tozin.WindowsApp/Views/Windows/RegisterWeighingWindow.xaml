@@ -385,16 +385,16 @@
                                             <!-- ایستگاه -->
                                             <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
                                                 <TextBlock Text="ایستگاه توزین" Style="{StaticResource Form.Label}"/>
-                                                <ComboBox Style="{StaticResource Form.ComboBox}"
+                                                <controls:SearchableComboBox Style="{StaticResource Form.SearchComboBox}" SearchMemberPath="Name"
                                                       ItemsSource="{Binding Stations}"
                                                       SelectedItem="{Binding SelectedStation, Mode=TwoWay}"
                                                       Tag="ایستگاه را انتخاب کنید">
-                                                    <ComboBox.ItemTemplate>
+                                                    <controls:SearchableComboBox.ItemTemplate>
                                                         <DataTemplate>
                                                             <TextBlock Text="{Binding Name}"/>
                                                         </DataTemplate>
-                                                    </ComboBox.ItemTemplate>
-                                                </ComboBox>
+                                                    </controls:SearchableComboBox.ItemTemplate>
+                                                </controls:SearchableComboBox>
                                                 <TextBlock Text="{Binding SelectedStation.Description}" FontSize="11"
                                                        Foreground="{StaticResource BrushMuted}" Margin="2,6,0,0"/>
                                             </StackPanel>
@@ -476,11 +476,11 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <ComboBox Style="{StaticResource Form.ComboBox}"
-                                                      ItemsSource="{Binding VehicleTypes}"
-                                                      SelectedItem="{Binding SelectedVehicleType, Mode=TwoWay}"
-                                                      Tag="نوع وسیله را انتخاب کنید">
-                                                        <ComboBox.ItemTemplate>
+                                                    <controls:SearchableComboBox Style="{StaticResource Form.SearchComboBox}" SearchMemberPath="Title"
+      ItemsSource="{Binding VehicleTypes}"
+      SelectedItem="{Binding SelectedVehicleType, Mode=TwoWay}"
+      Tag="نوع وسیله را انتخاب کنید">
+                                                        <controls:SearchableComboBox.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Grid>
                                                                     <Grid.ColumnDefinitions>
@@ -489,12 +489,12 @@
                                                                     </Grid.ColumnDefinitions>
                                                                     <TextBlock Text="{Binding Title}"/>
                                                                     <TextBlock Grid.Column="1" Text="{Binding TozinPriceText}"
-                                                                       FontSize="11" Foreground="#667085" Margin="16,0,0,0"
-                                                                       VerticalAlignment="Center"/>
+                           FontSize="11" Foreground="#667085" Margin="16,0,0,0"
+                           VerticalAlignment="Center"/>
                                                                 </Grid>
                                                             </DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
+                                                        </controls:SearchableComboBox.ItemTemplate>
+                                                    </controls:SearchableComboBox>
                                                     <Button Grid.Column="1" Style="{StaticResource Form.AddButton}" Margin="8,0,0,0"
                                                         Command="{Binding AddVehicleTypeCommand}" ToolTip="افزودن نوع وسیله‌ی جدید">
                                                         <iconPacks:PackIconMaterial Kind="Plus" Width="16" Height="16"/>
@@ -509,16 +509,16 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <ComboBox Style="{StaticResource Form.ComboBox}"
-                                                      ItemsSource="{Binding CargoTypes}"
-                                                      SelectedItem="{Binding SelectedCargoType, Mode=TwoWay}"
-                                                      Tag="نوع بار را انتخاب کنید">
-                                                        <ComboBox.ItemTemplate>
+                                                    <controls:SearchableComboBox Style="{StaticResource Form.SearchComboBox}" SearchMemberPath="Text"
+      ItemsSource="{Binding CargoTypes}"
+      SelectedItem="{Binding SelectedCargoType, Mode=TwoWay}"
+      Tag="نوع بار را انتخاب کنید">
+                                                        <controls:SearchableComboBox.ItemTemplate>
                                                             <DataTemplate>
                                                                 <TextBlock Text="{Binding Text}"/>
                                                             </DataTemplate>
-                                                        </ComboBox.ItemTemplate>
-                                                    </ComboBox>
+                                                        </controls:SearchableComboBox.ItemTemplate>
+                                                    </controls:SearchableComboBox>
                                                     <Button Grid.Column="1" Style="{StaticResource Form.AddButton}" Margin="8,0,0,0"
                                                         Command="{Binding AddCargoTypeCommand}" ToolTip="افزودن نوع بار جدید">
                                                         <iconPacks:PackIconMaterial Kind="Plus" Width="16" Height="16"/>
@@ -528,9 +528,16 @@
 
                                             <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,14">
                                                 <TextBlock Text="شرکت" Style="{StaticResource Form.Label}"/>
-                                                <TextBox Style="{StaticResource Form.TextBox}"
-                                                     Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}"
-                                                     Tag="نام شرکت"/>
+                                                <controls:SearchableComboBox Style="{StaticResource Form.SearchComboBox}" SearchMemberPath="Text"
+      ItemsSource="{Binding Companies}"
+      SelectedItem="{Binding SelectedCompany, Mode=TwoWay}"
+      Tag="شرکت را انتخاب کنید">
+                                                    <controls:SearchableComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Text}"/>
+                                                        </DataTemplate>
+                                                    </controls:SearchableComboBox.ItemTemplate>
+                                                </controls:SearchableComboBox>
                                             </StackPanel>
 
                                             <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,14">

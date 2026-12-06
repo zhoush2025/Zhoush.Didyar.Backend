@@ -23,6 +23,8 @@ namespace Didyar.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("WeighingServerVersion", "Tozin");
+
             modelBuilder.Entity("CameraGate", b =>
                 {
                     b.Property<Guid>("InputCamerasCameraId")
@@ -2169,6 +2171,194 @@ namespace Didyar.Infrastructure.Migrations
                     b.ToTable("VehicleType", "Tozin");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.Tozin.Weighing", b =>
+                {
+                    b.Property<Guid>("WeighingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("AmountToman")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ClientUpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("CompleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("DeleteDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("DriverName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("DriverPhone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("InsertDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("ModifiedByDeviceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OperatorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Payment")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PlateKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PlateP1")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PlateP2")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PlateP3")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PlateP4")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ReceiptNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("ReceivedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("RegisterDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Serial")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<long>("ServerVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<Guid?>("VehicleTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VehicleTypeTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("WeighingId");
+
+                    b.HasIndex("CompanyId", "PlateKey");
+
+                    b.HasIndex("CompanyId", "RegisterDateTime");
+
+                    b.HasIndex("CompanyId", "ServerVersion");
+
+                    b.HasIndex("CompanyId", "Status");
+
+                    b.ToTable("Weighing", "Tozin");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.Tozin.WeighingPass", b =>
+                {
+                    b.Property<Guid>("WeighingPassId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CargoTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CargoTypeText")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("HasImage")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ImageAddress")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsManual")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("MeasuredDateTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("OperatorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RawData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("StationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("StationName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("WeighingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("WeightKg")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("WeighingPassId");
+
+                    b.HasIndex("WeighingId", "Sequence");
+
+                    b.ToTable("WeighingPass", "Tozin");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
@@ -2677,6 +2867,17 @@ namespace Didyar.Infrastructure.Migrations
                     b.Navigation("SmsTemplate");
                 });
 
+            modelBuilder.Entity("Didyar.Domain.Entities.Tozin.WeighingPass", b =>
+                {
+                    b.HasOne("Didyar.Domain.Entities.Tozin.Weighing", "Weighing")
+                        .WithMany("Passes")
+                        .HasForeignKey("WeighingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Weighing");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Didyar.Domain.Entities.Identity.Role", null)
@@ -2812,6 +3013,11 @@ namespace Didyar.Infrastructure.Migrations
                     b.Navigation("Alerts");
 
                     b.Navigation("Parameters");
+                });
+
+            modelBuilder.Entity("Didyar.Domain.Entities.Tozin.Weighing", b =>
+                {
+                    b.Navigation("Passes");
                 });
 #pragma warning restore 612, 618
         }

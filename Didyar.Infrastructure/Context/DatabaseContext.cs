@@ -52,6 +52,8 @@ public class DatabaseContext : IdentityDbContext<User, Role, Guid>
 	public DbSet<SmsSystemVariable> SmsSystemVariables { get; set; }
 	public DbSet<Station> Stations { get; set; }
 	public DbSet<Domain.Entities.Tozin.VehicleType> VehicleTypes { get; set; }
+	public DbSet<Weighing> Weighings { get; set; }
+	public DbSet<WeighingPass> WeighingPasses { get; set; }
 
 	protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
 	{
@@ -85,6 +87,10 @@ public class DatabaseContext : IdentityDbContext<User, Role, Guid>
 		)
 		.HasName("CalculatePlaqueDiff")
 		.HasSchema("dbo");
+
+		builder.HasSequence<long>("WeighingServerVersion", "Tozin")
+			.StartsAt(1)
+			.IncrementsBy(1);
 	}
 
 	public override int SaveChanges()

@@ -20,16 +20,18 @@ public partial class CompletedWeighingsViewModel : ObservableObject
 	private readonly IWindowService _windows;
 	private CancellationTokenSource? _reloadCts;
 	private readonly IPrintService _print;
+	private readonly ISyncService _sync;
 	private bool _isClosed;
 
 	/// <summary>هنگام پاک‌کردن گروهی فیلترها، فقط یک بار در آخر بارگذاری می‌شود.</summary>
 	private bool _isResetting;
 
-	public CompletedWeighingsViewModel(IWeighingService weighings, IWindowService windows, IPrintService print)
+	public CompletedWeighingsViewModel(IWeighingService weighings, IWindowService windows, IPrintService print, ISyncService sync)
 	{
 		_weighings = weighings;
 		_windows = windows;
 		_print = print;
+		_sync = sync;
 	}
 
 	public ObservableCollection<WeighingListItem> Items { get; } = new();
@@ -131,10 +133,26 @@ public partial class CompletedWeighingsViewModel : ObservableObject
 
 	// ───────────────────────── دستورها ─────────────────────────
 
-	public Task LoadAsync() => ReloadAsync(0);
+	public async Task LoadAsync()
+	{
+		await ReloadAsync(0);
+		_ = SyncThenReloadAsync();
+	}
 
 	[RelayCommand]
-	private Task Refresh() => ReloadAsync(0);
+	private async Task Refresh()
+	{
+		await ReloadAsync(0);
+		_ = SyncThenReloadAsync();
+	}
+
+	/// <summary>لیست اول از دیتابیس محلی می‌آید (فوری)؛ بعد در پس‌زمینه از سرور تازه می‌شود و اگر چیزی عوض شد دوباره بارگذاری می‌شود.</summary>
+	private async Task SyncThenReloadAsync()
+	{
+		var changed = await _sync.SyncWeighingsQuietlyAsync();
+		if (changed > 0 && !_isClosed)
+			await ReloadAsync(0);
+	}
 
 	[RelayCommand]
 	private void ClearSearch() => SearchText = string.Empty;

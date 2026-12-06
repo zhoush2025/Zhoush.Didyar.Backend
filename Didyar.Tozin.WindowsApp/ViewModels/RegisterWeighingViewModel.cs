@@ -32,7 +32,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		IScaleService scale,
 		IWindowService windows,
 		AuthSession session,
-		IWeighingService weighings)
+		IWeighingService weighings,
+		ISyncService sync)
 	{
 		_stationService = stationService;
 		_basicDataService = basicDataService;
@@ -51,6 +52,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 		// زمان ثبت = لحظه‌ی باز شدن فرم؛ بعد از آن تغییر نمی‌کند
 		DateTimeText = PersianDateHelper.FormatDateTime(DateTime.Now);
+		_sync = sync;
 	}
 
 	// ───────────────────────── داده‌های پایه ─────────────────────────
@@ -58,6 +60,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	public ObservableCollection<StationDto> Stations { get; } = new();
 	public ObservableCollection<BasicDataItem> CargoTypes { get; } = new();
 	public ObservableCollection<VehicleTypeDto> VehicleTypes { get; } = new();
+	public ObservableCollection<BasicDataItem> Companies { get; } = new();
 
 	/// <summary>اپراتور از روی کاربر واردشده تعیین می‌شود و قابل ویرایش نیست.</summary>
 	public string OperatorName { get; }
@@ -104,13 +107,13 @@ public partial class RegisterWeighingViewModel : ObservableObject
 			AmountText = value.TozinPrice.ToString(CultureInfo.InvariantCulture);
 	}
 	[ObservableProperty] private BasicDataItem? _selectedCargoType;
-	[ObservableProperty] private string _companyName = string.Empty;
+	[ObservableProperty] private BasicDataItem? _selectedCompany;
 
 	// وزن خالی / وزن پر (دو RadioButton هم‌گروه؛ تا کاربر انتخاب نکند هر دو false هستند)
 	[ObservableProperty] private bool _isEmptyWeight;
 	[ObservableProperty] private bool _isLoadedWeight;
 
-	// پرداخت شده / پرداخت نشده
+	// پرداخت شده / پرداخت نشده	
 	[ObservableProperty] private bool _isPaid;
 	[ObservableProperty] private bool _isUnpaid;
 
@@ -408,6 +411,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	public void Shutdown()
 	{
 		_isClosed = true;
+		_liveTimer.Stop();
 		_scale.WeightReceived -= OnScaleWeightReceived;
 		_scale.ConnectionChanged -= OnScaleConnectionChanged;
 		_scale.Dispose();
@@ -428,9 +432,10 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 			var stationsTask = _stationService.GetStationsAsync(pageSize: 100);
 			var cargoTask = _basicDataService.GetItemsAsync(BasicDataTypes.CargoType);
+			var companyTask = _basicDataService.GetItemsAsync(BasicDataTypes.TozinCompany);
 			var vehicleTask = _vehicleTypeService.GetVehicleTypesAsync(pageSize: 100);
 
-			await Task.WhenAll(stationsTask, cargoTask, vehicleTask);
+			await Task.WhenAll(stationsTask, cargoTask, companyTask, vehicleTask);
 
 			var errors = new List<string>();
 
@@ -446,6 +451,12 @@ public partial class RegisterWeighingViewModel : ObservableObject
 			else
 				errors.Add("دریافت نوع بار: " + cargoResult.GetErrorText());
 
+			var companyResult = companyTask.Result;
+			if (companyResult.IsSuccess && companyResult.Data is not null)
+				Replace(Companies, companyResult.Data);
+			else
+				errors.Add("دریافت شرکت‌ها: " + companyResult.GetErrorText());
+
 			var vehicleResult = vehicleTask.Result;
 			if (vehicleResult.IsSuccess && vehicleResult.Data is not null)
 				Replace(VehicleTypes, vehicleResult.Data.Data);
@@ -456,6 +467,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 			if (SelectedStation is null && Stations.Count == 1)
 				SelectedStation = Stations[0];
+
+			StartLiveSync();
 		}
 		finally
 		{

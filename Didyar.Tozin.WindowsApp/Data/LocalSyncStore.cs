@@ -32,7 +32,8 @@ public sealed class LocalSyncStore : ILocalSyncStore
 		using var c = _db.Open();
 		using var cmd = c.Command("""
 			SELECT (SELECT COUNT(*) FROM BasicData WHERE IsPendingSync = 1)
-			     + (SELECT COUNT(*) FROM VehicleTypes WHERE IsPendingSync = 1);
+			     + (SELECT COUNT(*) FROM VehicleTypes WHERE IsPendingSync = 1)
+			     + (SELECT COUNT(*) FROM Weighings WHERE IsPendingSync = 1);
 			""");
 		return Convert.ToInt32(cmd.ExecuteScalar());
 	}

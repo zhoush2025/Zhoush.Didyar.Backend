@@ -25,9 +25,12 @@ public partial class SyncViewModel : ObservableObject
 		{
 			new("ارسال تعاریف پایه (نوع بار و ...)", true, _sync.PushBasicDataAsync),
 			new("ارسال انواع وسیله نقلیه", true, _sync.PushVehicleTypesAsync),
+			new("ارسال توزین‌ها", true, _sync.PushWeighingsAsync),
+			new("ارسال تصاویر دوربین", true, _sync.PushWeighingImagesAsync),
 			new("دریافت ایستگاه‌ها", false, _sync.PullStationsAsync),
 			new("دریافت انواع وسیله نقلیه", false, _sync.PullVehicleTypesAsync),
-			new("دریافت تعاریف پایه (نوع بار و ...)", false, _sync.PullBasicDataAsync)
+			new("دریافت تعاریف پایه (نوع بار و ...)", false, _sync.PullBasicDataAsync),
+			new("دریافت توزین‌های سایر ایستگاه‌ها", false, _sync.PullWeighingsAsync)
 		};
 
 		Username = session.Username ?? string.Empty;

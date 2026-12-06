@@ -70,6 +70,8 @@ public static class RegisterService
 		services.AddScoped<ISmsTemplateRepository, SmsTemplateRepository>();
 		services.AddScoped<IStationRepository, StationRepository>();
 		services.AddScoped<IVehicleTypeRepository, VehicleTypeRepository>();
+		services.AddScoped<IWeighingRepository, WeighingRepository>();
+		services.AddScoped<IWeighingPassRepository, WeighingPassRepository>();
 
 		services.AddSingleton<IAlertQueue, AlertQueue>();
 		services.AddSingleton<ISmsService, SmsService>();

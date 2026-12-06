@@ -119,6 +119,16 @@ public sealed class LocalDatabase
 		ALTER TABLE Weighings ADD COLUMN DriverPhone TEXT NOT NULL DEFAULT '';
 		ALTER TABLE WeighingPasses ADD COLUMN ImageBase64 TEXT;
 		"""
+		,
+		// ───── نسخه‌ی ۶: همگام‌سازی توزین‌ها با سرور ─────
+		"""
+		ALTER TABLE Weighings ADD COLUMN IsPendingSync INTEGER NOT NULL DEFAULT 1;
+		ALTER TABLE Weighings ADD COLUMN ServerVersion INTEGER NOT NULL DEFAULT 0;
+		ALTER TABLE Weighings ADD COLUMN ModifiedByDeviceId TEXT;
+		ALTER TABLE WeighingPasses ADD COLUMN ImageUploaded INTEGER NOT NULL DEFAULT 0;
+		ALTER TABLE WeighingPasses ADD COLUMN RemoteHasImage INTEGER NOT NULL DEFAULT 0;
+		CREATE INDEX IX_Weighings_Pending ON Weighings (IsPendingSync);
+		"""
 	};
 
 	private readonly string _connectionString;

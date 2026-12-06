@@ -146,7 +146,11 @@ public partial class MainViewModel : ObservableObject
 	}
 
 	[RelayCommand]
-	private void RegisterWeighing() => _windows.ShowDialog<RegisterWeighingViewModel>();
+	private void RegisterWeighing()
+	{
+		_windows.ShowDialog<RegisterWeighingViewModel>();
+		RefreshPendingCount();
+	}
 
 	[RelayCommand(CanExecute = nameof(CanRunWhenIdle))]
 	private void Sync()
@@ -156,7 +160,11 @@ public partial class MainViewModel : ObservableObject
 	}
 
 	[RelayCommand]
-	private void CompletedWeighings() => _windows.ShowDialog<CompletedWeighingsViewModel>();
+	private void CompletedWeighings()
+	{
+		_windows.ShowDialog<CompletedWeighingsViewModel>();
+		RefreshPendingCount();
+	}
 
 	[RelayCommand]
 	private void PrintSettings() => _windows.ShowDialog<PrintSettingsViewModel>();

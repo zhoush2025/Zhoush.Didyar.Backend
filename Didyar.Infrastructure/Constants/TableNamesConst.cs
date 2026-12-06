@@ -71,5 +71,7 @@ public class TableNamesConst
 	#region Tozin
 	public const string Station = "Station";
 	public const string VehicleType = "VehicleType";
+	public const string Weighing = "Weighing";
+	public const string WeighingPass = "WeighingPass";
 	#endregion
 }
