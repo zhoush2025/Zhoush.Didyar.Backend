@@ -15,4 +15,6 @@ public interface IWeighingRepository : IBaseRepository<Weighing>
 	ValueTask<WeighingDto?> GetById(Guid weighingId, Guid companyId);
 
 	ValueTask<List<WeighingSummaryRow>> GetSummary(WeighingSummaryRequestDto model, Guid companyId);
+
+	ValueTask<ReceiptNumberRangeDto> ReserveReceiptNumbers(int count, Guid companyId);
 }

@@ -409,8 +409,8 @@
                                             <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,14">
                                                 <TextBlock Text="شماره قبض" Style="{StaticResource Form.Label}"/>
                                                 <TextBox Style="{StaticResource Form.TextBox}" FlowDirection="LeftToRight"
-                                                     Text="{Binding ReceiptNumber, UpdateSourceTrigger=PropertyChanged}"
-                                                     Tag="شماره قبض"/>
+                                                    IsReadOnly="True" Focusable="False" FontFamily="Consolas"
+                                                    Text="{Binding ReceiptNumber, Mode=OneWay}"/>
                                             </StackPanel>
 
                                             <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">

@@ -9,6 +9,7 @@ using Didyar.Infrastructure.Context;
 using Didyar.Infrastructure.Helpers;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using System.Data.Common;
 
 namespace Didyar.Infrastructure.Implementations.Tozin;
 
@@ -538,6 +539,113 @@ public class WeighingRepository : BaseRepository<Weighing>, IWeighingRepository
 		};
 
 		return string.IsNullOrWhiteSpace(key) ? unknown : key;
+	}
+
+	#endregion
+
+	#region Receipt Numbers
+
+	public async ValueTask<ReceiptNumberRangeDto> ReserveReceiptNumbers(int count, Guid companyId)
+	{
+		var sequenceName = $"ReceiptNo_{companyId:N}";      // فقط از Guid ساخته می‌شود
+		var fullName = $"[Tozin].[{sequenceName}]";
+
+		var connection = _context.Database.GetDbConnection();
+		if (connection.State != ConnectionState.Open)
+			await connection.OpenAsync();
+
+		if (!await ReceiptSequenceExists(connection, fullName))
+		{
+			var start = await GetMaxNumericReceipt(companyId) + 1;
+			await CreateReceiptSequence(connection, sequenceName, fullName, start);
+		}
+
+		await using var command = connection.CreateCommand();
+		command.CommandText = """
+		DECLARE @first sql_variant, @last sql_variant;
+		EXEC sp_sequence_get_range
+			@sequence_name = @name,
+			@range_size = @count,
+			@range_first_value = @first OUTPUT,
+			@range_last_value = @last OUTPUT;
+		SELECT CAST(@first AS bigint), CAST(@last AS bigint);
+		""";
+		AddParameter(command, "@name", fullName);
+		AddParameter(command, "@count", count);
+
+		await using var reader = await command.ExecuteReaderAsync();
+		if (!await reader.ReadAsync())
+			throw new ApplicationException("خطا در رزرو شماره قبض");
+
+		return new ReceiptNumberRangeDto { From = reader.GetInt64(0), To = reader.GetInt64(1) };
+	}
+
+	private static async Task<bool> ReceiptSequenceExists(DbConnection connection, string fullName)
+	{
+		await using var command = connection.CreateCommand();
+		command.CommandText = "SELECT OBJECT_ID(@name, N'SO')";
+		AddParameter(command, "@name", fullName);
+
+		var result = await command.ExecuteScalarAsync();
+		return result is not null and not DBNull;
+	}
+
+	/// <summary>بزرگ‌ترین شماره‌ی قبض عددی شرکت؛ فقط یک بار (هنگام ساخت Sequence) اجرا می‌شود.</summary>
+	private async Task<long> GetMaxNumericReceipt(Guid companyId)
+	{
+		var numbers = await _context.Weighings
+			.IgnoreQueryFilters()
+			.AsNoTracking()
+			.Where(x => x.CompanyId == companyId && x.ReceiptNumber != "" && x.ReceiptNumber.Length <= 15)
+			.Select(x => x.ReceiptNumber)
+			.ToListAsync();
+
+		return numbers
+			.Where(s => s.All(char.IsAsciiDigit))
+			.Select(long.Parse)
+			.DefaultIfEmpty(0)
+			.Max();
+	}
+
+	private static async Task CreateReceiptSequence(DbConnection connection, string sequenceName, string fullName, long start)
+	{
+		await using var command = connection.CreateCommand();
+		command.CommandText = """
+		SET XACT_ABORT ON;
+		BEGIN TRAN;
+
+		DECLARE @r int;
+		EXEC @r = sp_getapplock @Resource = @lock, @LockMode = 'Exclusive',
+			@LockOwner = 'Transaction', @LockTimeout = 10000;
+		IF @r < 0
+		BEGIN
+			ROLLBACK;
+			THROW 50000, N'Receipt sequence lock timeout', 1;
+		END
+
+		IF OBJECT_ID(@full, N'SO') IS NULL
+		BEGIN
+			DECLARE @sql nvarchar(max) =
+				N'CREATE SEQUENCE ' + @full + N' AS bigint START WITH ' +
+				CAST(@start AS nvarchar(30)) + N' INCREMENT BY 1 NO CACHE;';
+			EXEC (@sql);
+		END
+
+		COMMIT;
+		""";
+		AddParameter(command, "@lock", sequenceName);
+		AddParameter(command, "@full", fullName);
+		AddParameter(command, "@start", start);
+
+		await command.ExecuteNonQueryAsync();
+	}
+
+	private static void AddParameter(DbCommand command, string name, object value)
+	{
+		var p = command.CreateParameter();
+		p.ParameterName = name;
+		p.Value = value;
+		command.Parameters.Add(p);
 	}
 
 	#endregion

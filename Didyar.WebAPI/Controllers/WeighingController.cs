@@ -19,6 +19,7 @@ public class WeighingController : ControllerBase
 {
 	private const int MaxSyncItems = 50;
 	private const int MaxImageBytes = 3 * 1024 * 1024;
+	private const int MaxReserveCount = 200;
 
 	private readonly IWeighingRepository _weighingRepository;
 	private readonly IWeighingPassRepository _weighingPassRepository;
@@ -194,4 +195,17 @@ public class WeighingController : ControllerBase
 	}
 
 	#endregion
+
+	[HttpPost("[action]")]
+	public async ValueTask<ReceiptNumberRangeDto> ReserveReceiptNumbers([FromBody] ReserveReceiptNumbersRequest model)
+	{
+		Guid companyId = HttpContext.GetCompanyId();
+
+		if (model.Count < 1)
+			throw new AppException("تعداد نامعتبر است", ResponseStatusCode.BadRequest.ToValue());
+
+		var count = Math.Min(model.Count, MaxReserveCount);
+
+		return await _weighingRepository.ReserveReceiptNumbers(count, companyId);
+	}
 }

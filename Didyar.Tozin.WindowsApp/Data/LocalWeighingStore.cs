@@ -57,6 +57,12 @@ public interface ILocalWeighingStore
 	List<PendingImageRef> GetPendingImageRefs();
 	void MarkImagesUploaded(IReadOnlyCollection<Guid> passIds);
 	void SaveFetchedImage(Guid passId, string base64);
+
+	/// <summary>بزرگ‌ترین شماره‌ی قبض عددی ذخیره‌شده (یا 0).</summary>
+	long GetMaxNumericReceipt();
+
+	/// <summary>آخرین توزین (غیر لغوشده) با این پلاک؛ فقط اطلاعات سطح توزین (بدون وزن‌گیری‌ها).</summary>
+	Weighing? FindLastByPlate(string plateKey);
 }
 
 public sealed class LocalWeighingStore : ILocalWeighingStore
@@ -92,6 +98,20 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 			LoadPasses(c, weighing);
 
 		return weighing;
+	}
+
+	public Weighing? FindLastByPlate(string plateKey)
+	{
+		using var c = _db.Open();
+		using var cmd = c.Command($"""
+		SELECT {HeaderColumns} FROM Weighings
+		WHERE PlateKey = $k AND Status <> 2
+		ORDER BY UpdatedAt DESC LIMIT 1;
+		""");
+		cmd.P("$k", plateKey);
+
+		using var r = cmd.ExecuteReader();
+		return r.Read() ? ReadHeader(r) : null;
 	}
 
 	private static (List<string> Where, List<(string Name, object Value)> Params) BuildFilters(
@@ -732,6 +752,17 @@ public sealed class LocalWeighingStore : ILocalWeighingStore
 		using var cmd = c.Command(
 			"UPDATE WeighingPasses SET ImageBase64 = $img, ImageUploaded = 1 WHERE PassId = $id AND ImageBase64 IS NULL;");
 		cmd.P("$img", base64).P("$id", passId.ToString()).ExecuteNonQuery();
+	}
+
+	public long GetMaxNumericReceipt()
+	{
+		using var c = _db.Open();
+		using var cmd = c.Command("""
+		SELECT COALESCE(MAX(CAST(ReceiptNumber AS INTEGER)), 0) FROM Weighings
+		WHERE ReceiptNumber <> '' AND LENGTH(ReceiptNumber) <= 15
+		  AND ReceiptNumber NOT GLOB '*[^0-9]*';
+		""");
+		return Convert.ToInt64(cmd.ExecuteScalar());
 	}
 
 	/// <summary>فیلدهای سطح توزین که با هر وزن‌گیری ممکن است ویرایش شوند.</summary>

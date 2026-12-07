@@ -7,6 +7,7 @@ namespace Didyar.Tozin.WindowsApp.Services.Interfaces;
 public interface IWeighingService
 {
 	Task<Weighing?> FindOpenByPlateAsync(string plateKey);
+	Task<Weighing?> FindLastByPlateAsync(string plateKey);
 	Task<List<Weighing>> GetOpenAsync();
 	Task<Weighing> SavePassAsync(Weighing header, WeighingPass pass, bool finalize);
 	Task<Weighing> FinalizeAsync(Guid weighingId);

@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Windows.Threading;
+using Didyar.Tozin.WindowsApp.Models.VehicleTypes;
 
 namespace Didyar.Tozin.WindowsApp.ViewModels;
 
@@ -18,12 +19,29 @@ public partial class RegisterWeighingViewModel
 {
 	private readonly IWeighingService _weighings;
 	private readonly ISyncService _sync;
+	private readonly IReceiptNumberService _receipts;
 
 	/// <summary>هنگام پر کردن فرم از روی یک توزین باز، تغییرات پلاک نباید جستجوی خودکار را فعال کنند.</summary>
 	private bool _isApplyingWeighing;
 
 	/// <summary>پلاکی که کاربر گفته «توزین جدا بساز»؛ برای آن دیگر تجمیع خودکار انجام نمی‌شود.</summary>
 	private string? _detachedPlateKey;
+	private sealed record AutoFilled(
+	string? Key, string? Driver, string? Phone, BasicDataItem? Company, VehicleTypeDto? Vehicle);
+
+	/// <summary>مقادیری که خودکار (از روی سوابق پلاک) پر شده‌اند؛ برای پاک‌کردن هنگام عوض‌شدن پلاک.</summary>
+	private AutoFilled? _autoFilled;
+
+	private int _receiptRefreshVersion;
+
+	/// <summary>وضعیت پرداخت پیش‌فرض فرم؛ برای عوض‌کردن فقط همین یک خط را تغییر بده.</summary>
+	private const PaymentState DefaultPayment = PaymentState.Paid;
+
+	private void ApplyDefaultPayment()
+	{
+		IsPaid = DefaultPayment == PaymentState.Paid;
+		IsUnpaid = !IsPaid;
+	}
 
 	// ───────────────────────── وضعیت ─────────────────────────
 
@@ -126,6 +144,10 @@ public partial class RegisterWeighingViewModel
 		if (_detachedPlateKey is not null && key != _detachedPlateKey)
 			_detachedPlateKey = null;
 
+		// پلاک عوض یا ناقص شد: اطلاعاتی که خودکار پر شده بود پاک شود
+		if (_autoFilled is { } af && af.Key != key)
+			ClearAutoFilled();
+
 		// پلاک ناقص یا عوض‌شده: اتصال قبلی معتبر نیست
 		if (key is null)
 		{
@@ -145,8 +167,21 @@ public partial class RegisterWeighingViewModel
 				return;
 
 			SetActive(found);
+
 			if (found is not null)
+			{
 				ApplyHeaderToForm(found, overwrite: false);
+				return;
+			}
+
+			// توزین بازی نیست: از آخرین توزین همین پلاک، مشخصات راننده و ... پیشنهاد می‌شود
+			var last = await _weighings.FindLastByPlateAsync(key);
+
+			if (_isClosed || key != CurrentPlateKey || ActiveWeighing is not null)
+				return;
+
+			if (last is not null)
+				ApplyProfileToForm(last, key);
 		}
 		catch (Exception ex)
 		{
@@ -156,11 +191,22 @@ public partial class RegisterWeighingViewModel
 
 	private void SetActive(Weighing? weighing)
 	{
+		var hadActive = ActiveWeighing is not null;
 		ActiveWeighing = weighing;
 		ActivePassLines.Clear();
 
 		if (weighing is null)
+		{
+			// فرم از توزین باز جدا شد یا خالی شد ← شماره‌ی تازه
+			if (hadActive || string.IsNullOrEmpty(ReceiptNumber))
+				_ = RefreshReceiptPreviewAsync();
 			return;
+		}
+
+		if (!string.IsNullOrWhiteSpace(weighing.ReceiptNumber))
+			ReceiptNumber = weighing.ReceiptNumber;
+		else
+			_ = RefreshReceiptPreviewAsync();
 
 		foreach (var p in weighing.Passes.OrderBy(p => p.Sequence))
 		{
@@ -188,7 +234,6 @@ public partial class RegisterWeighingViewModel
 		if (overwrite || string.IsNullOrWhiteSpace(DriverName)) DriverName = w.DriverName;
 		if (overwrite || string.IsNullOrWhiteSpace(DriverPhone)) DriverPhone = w.DriverPhone;
 		if (overwrite || SelectedCompany is null) SelectCompanyByName(w.CompanyName, overwrite);
-		if (overwrite || string.IsNullOrWhiteSpace(ReceiptNumber)) ReceiptNumber = w.ReceiptNumber;
 		if (overwrite || string.IsNullOrWhiteSpace(Serial)) Serial = w.Serial;
 
 		if ((overwrite || SelectedVehicleType is null) && w.VehicleTypeId is { } vehicleTypeId)
@@ -201,10 +246,79 @@ public partial class RegisterWeighingViewModel
 		if (w.AmountToman > 0 && (overwrite || amountWasEmpty))
 			AmountText = w.AmountToman.ToString(CultureInfo.InvariantCulture);
 
-		if (overwrite || (!IsPaid && !IsUnpaid))
+		// توزین باز، وضعیت پرداخت مشخص دارد: روی پیش‌فرض می‌نشیند (اگر اپراتور «پرداخت شده» را انتخاب کرده، دست نمی‌خورد)
+		if (w.Payment != PaymentState.Unknown && (overwrite || (IsUnpaid && !IsPaid)))
 		{
 			IsPaid = w.Payment == PaymentState.Paid;
 			IsUnpaid = w.Payment == PaymentState.Unpaid;
+		}
+	}
+
+	/// <summary>
+	/// راننده، شماره تماس، شرکت و نوع وسیله را از توزین قبلیِ همین پلاک می‌گذارد.
+	/// فقط فیلدهای خالی پر می‌شوند و آنچه پر شده یادداشت می‌شود تا با عوض‌شدن پلاک پاک شود.
+	/// </summary>
+	private void ApplyProfileToForm(Weighing w, string plateKey)
+	{
+		string? driver = null, phone = null;
+		BasicDataItem? company = null;
+		VehicleTypeDto? vehicle = null;
+
+		if (string.IsNullOrWhiteSpace(DriverName) && !string.IsNullOrWhiteSpace(w.DriverName))
+		{
+			DriverName = w.DriverName;
+			driver = DriverName;
+		}
+
+		if (string.IsNullOrWhiteSpace(DriverPhone) && !string.IsNullOrWhiteSpace(w.DriverPhone))
+		{
+			DriverPhone = w.DriverPhone;
+			phone = DriverPhone;
+		}
+
+		if (SelectedCompany is null && !string.IsNullOrWhiteSpace(w.CompanyName))
+		{
+			SelectCompanyByName(w.CompanyName, overwrite: false);
+			company = SelectedCompany;
+		}
+
+		if (SelectedVehicleType is null && w.VehicleTypeId is { } vehicleTypeId)
+		{
+			var found = VehicleTypes.FirstOrDefault(v => v.VehicleTypeId == vehicleTypeId);
+			if (found is not null)
+			{
+				SelectedVehicleType = found;   // مبلغ را هم با قیمت همین نوع وسیله پر می‌کند
+				vehicle = found;
+			}
+		}
+
+		_autoFilled = new AutoFilled(plateKey, driver, phone, company, vehicle);
+	}
+
+	/// <summary>فقط فیلدهایی را پاک می‌کند که هنوز همان مقدار خودکار را دارند (اپراتور دست نزده است).</summary>
+	private void ClearAutoFilled()
+	{
+		if (_autoFilled is not { } a)
+			return;
+
+		_autoFilled = null;
+
+		if (a.Driver is not null && DriverName == a.Driver)
+			DriverName = string.Empty;
+
+		if (a.Phone is not null && DriverPhone == a.Phone)
+			DriverPhone = string.Empty;
+
+		if (a.Company is not null && ReferenceEquals(SelectedCompany, a.Company))
+			SelectedCompany = null;
+
+		if (a.Vehicle is not null && ReferenceEquals(SelectedVehicleType, a.Vehicle))
+		{
+			SelectedVehicleType = null;
+
+			// مبلغی که از قیمت همین نوع وسیله آمده بود هم پاک شود
+			if (AmountText == a.Vehicle.TozinPrice.ToString(CultureInfo.InvariantCulture))
+				AmountText = string.Empty;
 		}
 	}
 
@@ -281,6 +395,11 @@ public partial class RegisterWeighingViewModel
 		try
 		{
 			var changed = await _sync.SyncWeighingsQuietlyAsync();
+
+			await _receipts.TopUpAsync();
+			if (ActiveWeighing is null)
+				await RefreshReceiptPreviewAsync();
+
 			if (changed <= 0 || _isClosed || IsSaving)
 				return;
 
@@ -409,6 +528,9 @@ public partial class RegisterWeighingViewModel
 		if (CurrentWeight is null or <= 0m)
 			return "وزن معتبری وجود ندارد؛ ارتباط با باسکول را بررسی کنید یا وزن را دستی وارد کنید.";
 
+		if (string.IsNullOrWhiteSpace(ReceiptNumber))
+			return "شماره‌ی قبض هنوز آماده نشده است؛ چند لحظه بعد دوباره تلاش کنید.";
+
 		return null;
 	}
 
@@ -458,11 +580,52 @@ public partial class RegisterWeighingViewModel
 			ImageBase64 = CaptureSnapshot?.Invoke()
 		};
 
-		await RunAsync(async () =>
+		Weighing? saved = null;
+
+		var ok = await RunAsync(async () =>
 		{
-			var saved = await _weighings.SavePassAsync(header, pass, finalize);
+			saved = await _weighings.SavePassAsync(header, pass, finalize);
+			await _receipts.MarkUsedAsync(saved.ReceiptNumber);
 			return finalize ? BuildFinalNotice(saved) : BuildTemporaryNotice(saved);
 		});
+
+		if (ok && saved is { } s)
+			await OfferPrintAsync(s);
+	}
+
+	/// <summary>false = بعد از ثبت موقت دیالوگ چاپ نشان داده نشود (فقط ثبت نهایی).</summary>
+	private const bool PromptPrintOnTemporary = true;
+
+	private async Task OfferPrintAsync(Weighing weighing)
+	{
+		if (_isClosed)
+			return;
+
+		if (weighing.Status != WeighingStatus.Completed && !PromptPrintOnTemporary)
+			return;
+
+		var receipt = string.IsNullOrWhiteSpace(weighing.ReceiptNumber)
+			? string.Empty
+			: $" (شماره قبض {weighing.ReceiptNumber})";
+
+		var print = _windows.Confirm(
+			$"رسید توزین پلاک {weighing.PlateDisplay}{receipt} چاپ شود؟",
+			"چاپ رسید",
+			DialogKind.Question,
+			confirmText: "چاپ",
+			cancelText: "بعداً");
+
+		if (!print)
+			return;
+
+		try
+		{
+			await _print.PrintAsync(weighing);
+		}
+		catch (Exception ex)
+		{
+			_windows.ShowMessage($"چاپ انجام نشد: {ex.Message}", "خطا", DialogKind.Error);
+		}
 	}
 
 	/// <summary>بستن توزین باز بدون وزن جدید (مثلاً خودرو فقط یک‌بار وزن شده و دیگر برنمی‌گردد).</summary>
@@ -481,7 +644,16 @@ public partial class RegisterWeighingViewModel
 		if (!confirmed)
 			return;
 
-		await RunAsync(async () => BuildFinalNotice(await _weighings.FinalizeAsync(w.WeighingId)));
+		Weighing? finalized = null;
+
+		var ok = await RunAsync(async () =>
+		{
+			finalized = await _weighings.FinalizeAsync(w.WeighingId);
+			return BuildFinalNotice(finalized);
+		});
+
+		if (ok && finalized is { } f)
+			await OfferPrintAsync(f);
 	}
 
 	/// <summary>لغو توزین باز (مثلاً پلاک اشتباه ثبت شده یا خودرو منصرف شده).</summary>
@@ -508,7 +680,7 @@ public partial class RegisterWeighingViewModel
 	}
 
 	/// <summary>اجرای یک عملیات ثبت: وضعیت «در حال ثبت»، خطا، پاک‌کردن فرم و تازه‌کردن لیست انتظار.</summary>
-	private async Task RunAsync(Func<Task<string>> action)
+	private async Task<bool> RunAsync(Func<Task<string>> action)
 	{
 		IsSaving = true;
 		try
@@ -517,11 +689,13 @@ public partial class RegisterWeighingViewModel
 			ClearForm();
 			await RefreshOpenWeighingsAsync();
 			SetNotice(message, isError: false);
+			return true;
 		}
 		catch (Exception ex)
 		{
 			SetNotice($"عملیات انجام نشد: {ex.Message}", isError: true);
 			await RefreshOpenWeighingsAsync();
+			return false;
 		}
 		finally
 		{
@@ -573,6 +747,7 @@ public partial class RegisterWeighingViewModel
 	private void ClearForm()
 	{
 		_detachedPlateKey = null;
+		_autoFilled = null;
 
 		ReceiptNumber = string.Empty;
 		Serial = string.Empty;
@@ -587,14 +762,34 @@ public partial class RegisterWeighingViewModel
 		SelectedCompany = null;
 		IsEmptyWeight = false;
 		IsLoadedWeight = false;
-		IsPaid = false;
-		IsUnpaid = false;
 		AmountText = string.Empty;
 		IsManualWeight = false; // بازگشت به وزن باسکول برای توزین بعدی
+
+		ApplyDefaultPayment();
 
 		// فرم برای چندین خودرو باز می‌ماند؛ زمان ثبت باید برای هر خودرو تازه شود
 		DateTimeText = PersianDateHelper.FormatDateTime(DateTime.Now);
 
 		SetActive(null);
+	}
+
+	/// <summary>شماره‌ی بعدی را در فیلد می‌گذارد؛ فقط وقتی فرم به توزین باز (با شماره) وصل نیست.</summary>
+	private async Task RefreshReceiptPreviewAsync()
+	{
+		var version = ++_receiptRefreshVersion;
+		try
+		{
+			var next = await _receipts.PeekNextAsync();
+
+			// درخواست جدیدتری آمده، پنجره بسته شده، یا فرم به توزین بازِ دارای شماره وصل شده
+			if (version != _receiptRefreshVersion || _isClosed) return;
+			if (ActiveWeighing is { } a && !string.IsNullOrWhiteSpace(a.ReceiptNumber)) return;
+
+			ReceiptNumber = next;
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"[Weighing] receipt preview failed: {ex}");
+		}
 	}
 }

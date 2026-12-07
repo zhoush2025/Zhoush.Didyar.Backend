@@ -67,6 +67,7 @@ public partial class App : Application
 		services.AddSingleton<IRememberedLoginStore, RememberedLoginStore>();
 		services.AddSingleton<IPrintSettingsStore, PrintSettingsStore>();
 		services.AddTransient<IPrintService, PrintService>();
+		services.AddTransient<IReceiptNumberService, ReceiptNumberService>();
 
 		// ViewModels + Windows
 		services.AddTransient<LoginViewModel>();

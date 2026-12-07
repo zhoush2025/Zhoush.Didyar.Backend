@@ -23,6 +23,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	private readonly IVehicleTypeService _vehicleTypeService;
 	private readonly IScaleService _scale;
 	private readonly IWindowService _windows;
+	private readonly IPrintService _print;
 	private bool _isClosed;
 
 	public RegisterWeighingViewModel(
@@ -33,7 +34,9 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		IWindowService windows,
 		AuthSession session,
 		IWeighingService weighings,
-		ISyncService sync)
+		ISyncService sync,
+		IReceiptNumberService receipts,
+		IPrintService print)
 	{
 		_stationService = stationService;
 		_basicDataService = basicDataService;
@@ -43,6 +46,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		_scale.ConnectionChanged += OnScaleConnectionChanged;
 		_windows = windows;
 		_weighings = weighings;
+		_receipts = receipts;
 
 		OperatorName = string.IsNullOrWhiteSpace(session.User?.FullName)
 			? "کاربر"
@@ -53,6 +57,9 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		// زمان ثبت = لحظه‌ی باز شدن فرم؛ بعد از آن تغییر نمی‌کند
 		DateTimeText = PersianDateHelper.FormatDateTime(DateTime.Now);
 		_sync = sync;
+
+		ApplyDefaultPayment();
+		_print = print;
 	}
 
 	// ───────────────────────── داده‌های پایه ─────────────────────────
@@ -467,6 +474,9 @@ public partial class RegisterWeighingViewModel : ObservableObject
 
 			if (SelectedStation is null && Stations.Count == 1)
 				SelectedStation = Stations[0];
+
+			await _receipts.TopUpAsync();
+			await RefreshReceiptPreviewAsync();
 
 			StartLiveSync();
 		}

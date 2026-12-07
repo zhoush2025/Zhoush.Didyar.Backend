@@ -23,6 +23,9 @@ public class WeighingService : IWeighingService
 
 	public Task<Weighing?> FindOpenByPlateAsync(string plateKey) => Task.Run(() => _store.FindOpenByPlate(plateKey));
 
+	public Task<Weighing?> FindLastByPlateAsync(string plateKey) =>
+	Task.Run(() => _store.FindLastByPlate(plateKey));
+
 	public Task<List<Weighing>> GetOpenAsync() => Task.Run(() => _store.GetOpenWeighings());
 
 	public async Task<Weighing> SavePassAsync(Weighing header, WeighingPass pass, bool finalize)
