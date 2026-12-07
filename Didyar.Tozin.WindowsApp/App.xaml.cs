@@ -39,6 +39,9 @@ public partial class App : Application
 		var apiSettings = configuration.GetSection("ApiSettings").Get<ApiSettings>() ?? new ApiSettings();
 		services.AddSingleton(apiSettings);
 
+		var plateSettings = configuration.GetSection("PlateRecognition").Get<PlateRecognitionSettings>() ?? new PlateRecognitionSettings();
+		services.AddSingleton(plateSettings);
+
 		services.AddSingleton<AuthSession>();
 		services.AddTransient<AuthTokenHandler>();
 
@@ -47,6 +50,11 @@ public partial class App : Application
 			client.BaseAddress = new Uri(apiSettings.BaseUrl);
 			client.Timeout = TimeSpan.FromSeconds(apiSettings.TimeoutSeconds);
 		}).AddHttpMessageHandler<AuthTokenHandler>();
+
+		services.AddHttpClient<IPlateRecognitionService, PlateRecognitionService>(client =>
+		{
+			client.Timeout = TimeSpan.FromSeconds(Math.Max(3, plateSettings.TimeoutSeconds));
+		});
 
 		// Local database (SQLite)
 		services.AddSingleton<LocalDatabase>();

@@ -131,6 +131,7 @@ public partial class RegisterWeighingViewModel
 
 	private void OnPlateChanged()
 	{
+		TrackPlateEdit();
 		if (_isApplyingWeighing)
 			return;
 
@@ -748,6 +749,8 @@ public partial class RegisterWeighingViewModel
 	{
 		_detachedPlateKey = null;
 		_autoFilled = null;
+
+		ResetPlateAiState();
 
 		ReceiptNumber = string.Empty;
 		Serial = string.Empty;

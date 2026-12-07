@@ -213,4 +213,25 @@ public partial class RegisterWeighingWindow : Window
 		_viewModel.Shutdown();
 		base.OnClosed(e);
 	}
+
+	private void CameraHost_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+	{
+		var url = _viewModel.CameraUrl;
+		if (string.IsNullOrWhiteSpace(url))
+			return;   // دوربینی تعریف نشده
+
+		// پخش پنجره‌ی اصلی را موقتاً متوقف می‌کنیم تا دو اتصال هم‌زمان به دوربین نباشد
+		CameraPlayer.Source = null;
+
+		var window = new CameraFullScreenWindow(url, _viewModel.CameraTitle, _viewModel.CameraStatusText)
+		{
+			Owner = this
+		};
+		window.ShowDialog();
+
+		// برگرداندن پخش (دوباره وصل می‌شود)
+		CameraPlayer.SetBinding(
+			Views.Controls.RtspPlayerControl.SourceProperty,
+			new System.Windows.Data.Binding(nameof(RegisterWeighingViewModel.CameraUrl)));
+	}
 }

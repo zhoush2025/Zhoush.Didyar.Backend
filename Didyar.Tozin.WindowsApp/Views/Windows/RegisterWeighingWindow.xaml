@@ -460,6 +460,12 @@
                                                                           P2="{Binding PlateP2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                           P3="{Binding PlateP3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                           P4="{Binding PlateP4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                <Border Background="#DCFCE7" CornerRadius="5" Padding="8,2" Margin="0,8,0,0"
+                                                     HorizontalAlignment="Left"
+                                                     Visibility="{Binding IsPlateAutoDetected, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="تشخیص خودکار" FontSize="10" FontWeight="Bold" Foreground="#166534"/>
+                                                </Border>
                                             </StackPanel>
 
                                             <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,14">
@@ -673,7 +679,11 @@
                                 </Grid>
 
                                 <!-- پخش زنده‌ی RTSP -->
-                                <Border x:Name="CameraHost" Grid.Row="1" Margin="12,0,12,12" Background="#0B0F14" CornerRadius="8" ClipToBounds="True">
+                                <Border x:Name="CameraHost" Grid.Row="1" Margin="12,0,12,12" Background="#0B0F14" CornerRadius="8" 
+                                        ClipToBounds="True"
+                                        Cursor="Hand"
+                                        ToolTip="کلیک برای نمایش تمام‌صفحه"
+                                        MouseLeftButtonUp="CameraHost_MouseLeftButtonUp">
                                     <controls:RtspPlayerControl x:Name="CameraPlayer" Source="{Binding CameraUrl}"
                                                             IdleText="{Binding CameraStatusText}"
                                                             IsPlaying="{Binding IsCameraLive, Mode=OneWayToSource}"/>

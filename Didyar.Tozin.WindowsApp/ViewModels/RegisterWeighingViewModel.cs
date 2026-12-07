@@ -36,7 +36,8 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		IWeighingService weighings,
 		ISyncService sync,
 		IReceiptNumberService receipts,
-		IPrintService print)
+		IPrintService print,
+		IPlateRecognitionService plateAi)
 	{
 		_stationService = stationService;
 		_basicDataService = basicDataService;
@@ -47,6 +48,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 		_windows = windows;
 		_weighings = weighings;
 		_receipts = receipts;
+		_plateAi = plateAi;
 
 		OperatorName = string.IsNullOrWhiteSpace(session.User?.FullName)
 			? "کاربر"
@@ -418,6 +420,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	public void Shutdown()
 	{
 		_isClosed = true;
+		StopPlateAi();
 		_liveTimer.Stop();
 		_scale.WeightReceived -= OnScaleWeightReceived;
 		_scale.ConnectionChanged -= OnScaleConnectionChanged;
@@ -479,6 +482,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 			await RefreshReceiptPreviewAsync();
 
 			StartLiveSync();
+			StartPlateAi();
 		}
 		finally
 		{
