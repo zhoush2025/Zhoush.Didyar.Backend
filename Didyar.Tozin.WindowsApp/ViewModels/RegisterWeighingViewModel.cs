@@ -97,6 +97,7 @@ public partial class RegisterWeighingViewModel : ObservableObject
 	[NotifyPropertyChangedFor(nameof(CameraUrl))]
 	[NotifyCanExecuteChangedFor(nameof(SaveTemporaryCommand))]
 	[NotifyCanExecuteChangedFor(nameof(SaveFinalCommand))]
+	[NotifyCanExecuteChangedFor(nameof(RefreshPlateCommand))]
 	private StationDto? _selectedStation;
 
 	[ObservableProperty] private string _receiptNumber = string.Empty;

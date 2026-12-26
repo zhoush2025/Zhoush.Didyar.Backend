@@ -78,8 +78,8 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 
 	public async ValueTask<PaginationResponseDto<PlaqueDetectionListDto>> GetList(PlaqueDetectionListRequestDto model, Guid companyId)
 	{
-		DateTime? fromDate = model.FromDate.ToGregorianDateTime();
-		DateTime? toDate = model.ToDate.ToGregorianDateTime();
+		//DateTime? fromDate = model.FromDate.ToGregorianDateTime();
+		//DateTime? toDate = model.ToDate.ToGregorianDateTime();
 
 		using var connection = new SqlConnection(_context.Database.GetConnectionString());
 
@@ -88,6 +88,8 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 		string? plaqueTypeIds = string.Join(",", model?.PlaqueTypeIds ?? new List<Guid>());
 		string? provinceIds = string.Join(",", model?.ProvinceIds ?? new List<Guid>());
 		string? vehicleIds = string.Join(",", model?.VehicleIds ?? new List<Guid>());
+		string? departmentIds = string.Join(",", model?.DepartmentIds ?? new List<Guid>());
+		string? vehicleCategoryIds = string.Join(",", model?.VehicleCategoryIds ?? new List<int>());
 
 		string? p1 = model.P1;
 		string? p2 = model.P2;
@@ -98,8 +100,8 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 
 		var procedureParameters = new
 		{
-			DatetimeStart = fromDate,
-			DatetimeEnd = toDate,
+			DatetimeStart = model.FromDate,
+			DatetimeEnd = model.ToDate,
 			CompanyId = companyId,
 			GateIds = string.IsNullOrEmpty(gateIds) ? null : gateIds,
 			CameraIds = string.IsNullOrEmpty(cameraIds) ? null : cameraIds,
@@ -112,12 +114,14 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 			MaximumDifferenceCount = model!.MaximumDifferenceCount,
 			model!.PageIndex,
 			model!.PageSize,
-			model!.ShowPlaquesOnly,
+			model!.PlaqueFilter,
 			model.TrafficCount,
 			UserId = _currentUser.UserId,
 			GroupIds = groupIds,
 			VehicleIds = vehicleIds,
 			ShowDeleted = model!.ShowDeleted,
+			VehicleCategoryIds = vehicleCategoryIds,
+			DepartmentIds = departmentIds
 			//model!.RuleType,
 			//model.LastSeenDate
 		};
@@ -188,7 +192,9 @@ public class PlaqueDetectionRepository : BaseRepository<PlaqueDetection>, IPlaqu
 
 			Gates = (await result.ReadAsync<PlaqueDetectionGateDto>()).ToList(),
 
-			Alerts = (await result.ReadAsync<PlaqueDetectionAlertDto>()).ToList()
+			Alerts = (await result.ReadAsync<PlaqueDetectionAlertDto>()).ToList(),
+
+			Provinces = (await result.ReadAsync<PlaqueDetectionProvinceDto>()).ToList()
 		};
 
 		return response;

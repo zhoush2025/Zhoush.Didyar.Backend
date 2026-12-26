@@ -455,15 +455,40 @@
 
                                             <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
                                                 <TextBlock Text="پلاک وسیله نقلیه" Style="{StaticResource Form.Label}"/>
-                                                <controls:IranianPlateControl HorizontalAlignment="Left"
-                                                                          P1="{Binding PlateP1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                          P2="{Binding PlateP2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                          P3="{Binding PlateP3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                          P4="{Binding PlateP4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                    <controls:IranianPlateControl
+            P1="{Binding PlateP1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            P2="{Binding PlateP2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            P3="{Binding PlateP3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            P4="{Binding PlateP4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                                    <Button Style="{StaticResource Form.AddButton}" Margin="10,0,0,0"
+                VerticalAlignment="Center" Width="46" Height="46"
+                Command="{Binding RefreshPlateCommand}"
+                ToolTip="تشخیص مجدد پلاک از تصویر دوربین">
+                                                        <Grid>
+                                                            <iconPacks:PackIconMaterial Kind="Refresh" Width="18" Height="18">
+                                                                <iconPacks:PackIconMaterial.Style>
+                                                                    <Style TargetType="iconPacks:PackIconMaterial">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsPlateRefreshing}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </iconPacks:PackIconMaterial.Style>
+                                                            </iconPacks:PackIconMaterial>
+                                                            <iconPacks:PackIconMaterial Kind="Loading" Spin="True" Width="18" Height="18"
+                                            Visibility="{Binding IsPlateRefreshing, Converter={StaticResource BoolToVis}}"/>
+                                                        </Grid>
+                                                    </Button>
+                                                </StackPanel>
 
                                                 <Border Background="#DCFCE7" CornerRadius="5" Padding="8,2" Margin="0,8,0,0"
-                                                     HorizontalAlignment="Left"
-                                                     Visibility="{Binding IsPlateAutoDetected, Converter={StaticResource BoolToVis}}">
+            HorizontalAlignment="Left"
+            Visibility="{Binding IsPlateAutoDetected, Converter={StaticResource BoolToVis}}">
                                                     <TextBlock Text="تشخیص خودکار" FontSize="10" FontWeight="Bold" Foreground="#166534"/>
                                                 </Border>
                                             </StackPanel>

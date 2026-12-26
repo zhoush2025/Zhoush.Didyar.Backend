@@ -64,8 +64,9 @@ public class UserPermissionRepository : BaseRepository<UserPermission>, IUserPer
 		{
 			case UserPermissionItemType.Role:
 			case UserPermissionItemType.Group:
+			case UserPermissionItemType.Department:
 
-				if ((itemType == UserPermissionItemType.Group && isSysadmin) ||
+				if ((itemType == UserPermissionItemType.Department && isSysadmin) ||
 					isPowerUser)
 				{
 					return AllAccessResult();
@@ -82,15 +83,10 @@ public class UserPermissionRepository : BaseRepository<UserPermission>, IUserPer
 
 
 			case UserPermissionItemType.Vehicle:
-				return await GetAccessibleItemsByDepartmentAsync(
-					user,
-					UserPermissionItemType.Vehicle);
-
-
 			case UserPermissionItemType.Person:
 				return await GetAccessibleItemsByDepartmentAsync(
 					user,
-					UserPermissionItemType.Person);
+					itemType);
 		}
 
 
@@ -186,6 +182,15 @@ public class UserPermissionRepository : BaseRepository<UserPermission>, IUserPer
 			.Distinct()
 			.ToList();
 
+
+		if (itemType == UserPermissionItemType.Department)
+		{
+			return new AccessibleItemsResult
+			{
+				AccessToAll = false,
+				ItemIds = departmentIds
+			};
+		}
 
 		if (itemType == UserPermissionItemType.Vehicle)
 		{

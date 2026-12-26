@@ -11,10 +11,14 @@ public static class PlaqueHelper
 
 		var cleaned = plaque.Replace(" ", "").Trim();
 
-		// الگوی انعطاف‌پذیر: تا 2 رقم، سپس 1 حرف فارسی، سپس تا 3 رقم، سپس تا 2 رقم
-		var match = Regex.Match(cleaned, @"^(?<p1>\d{1,2})?(?<p2>[\u0600-\u06FF])?(?<p3>\d{1,3})?(?<p4>\d{1,2})?$");
+		// پشتیبانی از حروف فارسی و علامت پلاک معلولین
+		var match = Regex.Match(
+			cleaned,
+			@"^(?<p1>\d{1,2})?(?<p2>[\u0600-\u06FF♿])?(?<p3>\d{1,3})?(?<p4>\d{1,2})?$"
+		);
 
-		if (!match.Success) return (null, null, null, null);
+		if (!match.Success)
+			return (null, null, null, null);
 
 		string? g(string name) =>
 			match.Groups[name].Success && !string.IsNullOrWhiteSpace(match.Groups[name].Value)

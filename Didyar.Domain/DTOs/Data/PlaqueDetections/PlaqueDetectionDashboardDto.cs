@@ -23,6 +23,8 @@ public class PlaqueDetectionDashboardDto
 	public List<PlaqueDetectionGateDto> Gates { get; set; } = new();
 
 	public List<PlaqueDetectionAlertDto> Alerts { get; set; } = new();
+
+	public List<PlaqueDetectionProvinceDto> Provinces { get; set; } = new();
 }
 
 public class PlaqueDetectionDashboardSummaryDto
@@ -166,4 +168,17 @@ public class PlaqueDetectionAlertDto
 	public string EventDateTime { get; set; } = string.Empty;
 
 	public string EventDateTimeFa { get; set; } = string.Empty;
+}
+
+public class PlaqueDetectionProvinceDto
+{
+	public Guid ProvinceId { get; set; }
+
+	public string? ProvinceName { get; set; }
+
+	public long EntryCount { get; set; }
+
+	public long ExitCount { get; set; }
+
+	public long TotalTraffic { get; set; }
 }

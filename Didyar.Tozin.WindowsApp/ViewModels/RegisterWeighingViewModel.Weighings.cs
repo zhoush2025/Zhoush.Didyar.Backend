@@ -71,6 +71,7 @@ public partial class RegisterWeighingViewModel
 	[NotifyCanExecuteChangedFor(nameof(SaveFinalCommand))]
 	[NotifyCanExecuteChangedFor(nameof(FinalizeActiveCommand))]
 	[NotifyCanExecuteChangedFor(nameof(CancelActiveCommand))]
+	[NotifyCanExecuteChangedFor(nameof(RefreshPlateCommand))]
 	private bool _isSaving;
 
 	/// <summary>پیام نتیجه‌ی آخرین عملیات (موفقیت یا خطا) بالای فرم.</summary>

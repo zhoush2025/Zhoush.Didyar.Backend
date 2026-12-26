@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Didyar.Tozin.WindowsApp.Helpers;
 using Didyar.Tozin.WindowsApp.Services.Interfaces;
 using System.Diagnostics;
@@ -98,6 +99,7 @@ public partial class RegisterWeighingViewModel
 
 	private void ApplyAiPlate(string p1, string p2, string p3, string p4)
 	{
+		_detachedPlateKey = null;
 		_isApplyingAiPlate = true;
 		try
 		{
@@ -140,5 +142,57 @@ public partial class RegisterWeighingViewModel
 	{
 		_plateTouchedByUser = false;
 		IsPlateAutoDetected = false;
+	}
+
+	[ObservableProperty]
+	[NotifyCanExecuteChangedFor(nameof(RefreshPlateCommand))]
+	private bool _isPlateRefreshing;
+
+	private bool CanRefreshPlate() =>
+		!IsPlateRefreshing && !IsSaving && !_isClosed &&
+		_plateAi is { IsEnabled: true } &&
+		!string.IsNullOrWhiteSpace(SelectedStation?.CameraRtsp);
+
+	/// <summary>یک بار تشخیص پلاک را به‌صورت دستی اجرا می‌کند و نتیجه را (حتی اگر پلاک پر باشد) جایگزین می‌کند.</summary>
+	[RelayCommand(CanExecute = nameof(CanRefreshPlate))]
+	private async Task RefreshPlateAsync()
+	{
+		var rtsp = SelectedStation?.CameraRtsp;
+		if (_plateAi is null || string.IsNullOrWhiteSpace(rtsp))
+			return;
+
+		IsPlateRefreshing = true;
+		try
+		{
+			var result = await _plateAi.RecognizeAsync(rtsp);
+			if (_isClosed)
+				return;
+
+			if (result is null)
+			{
+				SetNotice("پلاکی از تصویر دوربین تشخیص داده نشد.", isError: true);
+				return;
+			}
+
+			var p1 = DigitHelper.NormalizeDigits(result.P1);
+			var p3 = DigitHelper.NormalizeDigits(result.P3);
+			var p4 = DigitHelper.NormalizeDigits(result.P4);
+			var p2 = NormalizePlateLetter(result.P2);
+
+			if (!PlateHelper.IsComplete(p1, p2, p3, p4))
+			{
+				SetNotice("پلاک تشخیص داده‌شده کامل نبود؛ دوباره تلاش کنید.", isError: true);
+				return;
+			}
+
+			// کاربر خودش درخواست داده، پس قفل «دست‌زدن کاربر» کنار می‌رود
+			_plateTouchedByUser = false;
+			Notice = null;
+			ApplyAiPlate(p1, p2, p3, p4);
+		}
+		finally
+		{
+			IsPlateRefreshing = false;
+		}
 	}
 }

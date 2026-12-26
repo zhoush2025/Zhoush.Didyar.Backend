@@ -114,9 +114,10 @@ public class PlaqueDetectionController : ControllerBase
 
 		foreach (var item in model)
 		{
-			var isDuplicate = await _plaqueDetectionRepository.CheckDuplicate(item.CameraId, item.DetectionDate);
+			//var isDuplicate = await _plaqueDetectionRepository.CheckDuplicate(item.CameraId, item.DetectionDate);
 
-			if (!isDuplicate)
+			//if (!isDuplicate)
+			if (true)
 			{
 				try
 				{
